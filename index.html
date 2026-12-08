@@ -1,0 +1,1692 @@
+<title>Yazdi Research Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: top tab bar, one working column (max 980px), result panels as flat sections */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface2:#eaeef4; --fg:#16202e; --muted:#5a6678; --line:#d5dbe5;
+  --accent:#0b6b63; --accent-fg:#ffffff; --accent-soft:#d9efec;
+  --ok:#1b7a43; --okbg:#dcf1e4; --warn:#9a6200; --warnbg:#fbeccb; --bad:#b4261f; --badbg:#fadcd9; --pend:#52607a; --pendbg:#e3e8f1;
+  --font:"Vazirmatn","Vazir","IRANSans","Segoe UI",Tahoma,system-ui,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151e; --surface:#171f2b; --surface2:#1f2937; --fg:#e6ebf3; --muted:#9aa7bb; --line:#2c3748;
+  --accent:#4fd1c5; --accent-fg:#06201d; --accent-soft:#12302d;
+  --ok:#6ee7a0; --okbg:#143222; --warn:#f2c46b; --warnbg:#3a2c0e; --bad:#ff8f86; --badbg:#3d1815; --pend:#a9b6cc; --pendbg:#222c3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151e; --surface:#171f2b; --surface2:#1f2937; --fg:#e6ebf3; --muted:#9aa7bb; --line:#2c3748;
+  --accent:#4fd1c5; --accent-fg:#06201d; --accent-soft:#12302d;
+  --ok:#6ee7a0; --okbg:#143222; --warn:#f2c46b; --warnbg:#3a2c0e; --bad:#ff8f86; --badbg:#3d1815; --pend:#a9b6cc; --pendbg:#222c3d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.8 var(--font);padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{max-width:980px;margin:0 auto}
+header.top{padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+header.top h1{font-size:1.45rem;margin:0;letter-spacing:0;text-wrap:balance}
+header.top small{color:var(--muted);font-size:.82rem}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-top:4px}
+nav.tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--muted);text-decoration:none;white-space:nowrap;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--accent);border-bottom-color:var(--accent)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+section.view{padding-top:20px;display:grid;gap:18px}
+h2{font-size:1.15rem;margin:0 0 6px;text-wrap:balance}
+h3{font-size:1rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0;max-width:68ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 16px}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font-weight:600;font-size:.9rem}
+.field .hint{color:var(--muted);font-size:.78rem;line-height:1.6}
+.field.wide{grid-column:1/-1}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:92px;resize:vertical;line-height:1.7}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);padding:8px 14px;font-weight:600}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details>summary{padding:12px 16px;cursor:pointer;font-weight:700}
+details>.in{padding:0 16px 16px;display:grid;gap:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.score{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.ring{width:112px;height:112px;flex:none}
+.ring text{font-family:var(--font);font-weight:800}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700}
+.pill.pass{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.fail{background:var(--badbg);color:var(--bad)}.pill.pending{background:var(--pendbg);color:var(--pend)}.pill.na{background:var(--pendbg);color:var(--pend)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:120px 1fr 40px;gap:8px;align-items:center;font-size:.85rem}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--accent)}
+.find{border:1px solid var(--line);border-inline-start:5px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:3px;background:var(--surface)}
+.find.fail{border-inline-start-color:var(--bad)}.find.warn{border-inline-start-color:var(--warn)}.find.pass{border-inline-start-color:var(--ok)}.find.pending{border-inline-start-color:var(--pend)}
+.find .t{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:600}
+.find .m{color:var(--muted);font-size:.84rem}
+.find .fix{font-size:.84rem}
+.find select{width:auto;padding:4px 8px}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:480px;overflow:auto;font-family:var(--font);font-size:.88rem;line-height:1.9;margin:0}
+.ph{background:#ffe97a;color:#222;border-radius:3px;padding:0 2px}
+table.t{border-collapse:collapse;width:100%;font-size:.85rem}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.scroll{overflow-x:auto}
+.note{font-size:.82rem;color:var(--muted)}
+.jc{border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;background:var(--surface)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}.checks label{display:inline-flex;gap:6px;align-items:center;font-size:.88rem}.checks input{width:auto}
+.toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin-inline:auto;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:20;text-align:center}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}.step input{width:auto;margin-top:8px}
+@media(max-width:560px){.bar{grid-template-columns:90px 1fr 34px}}
+@media(prefers-reduced-motion:no-preference){.bar i b{transition:width .4s}}
+</style>
+
+<div id="app" dir="rtl" lang="fa">
+  <header class="top"><h1>Yazdi Research Studio</h1><small>ساخت و ممیزی پروپوزال، مقاله، پایان‌نامه و انتخاب مجله · بر پایهٔ جزوهٔ درس روش تحقیق · نسخهٔ <span id="ver"></span></small></header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>/*!
+ * Yazdi Research Studio (YRS) — core library
+ * Author: Alireza Pourhossein Yazdi (علیرضا پورحسین یزدی)
+ * Zero dependencies. Works in browser and Node (>=18).
+ * Rule source: course notes of «روش تحقیق» (Islamic Azad University) — see rules registry.
+ */
+const YRS = (function () {
+  'use strict';
+  const VERSION = '1.0.0';
+
+  /* ---------- text utilities ---------- */
+  const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function normFa(s) {
+    return String(s == null ? '' : s)
+      .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ۀ/g, 'ه')
+      .replace(/[ً-ْـ]/g, '')
+      .replace(/[‎‏‪-‮⁦-⁩]/g, '');
+  }
+  function toLatinDigits(s) {
+    return String(s).replace(/[۰-۹]/g, d => FA_DIGITS.indexOf(d)).replace(/[٠-٩]/g, d => AR_DIGITS.indexOf(d));
+  }
+  function toFaDigits(s) { return String(s).replace(/\d/g, d => FA_DIGITS[d]); }
+  function words(s) {
+    return String(s || '').match(/[\p{L}\p{N}]+(?:[‌'’\-][\p{L}\p{N}]+)*/gu) || [];
+  }
+  function wc(s) { return words(s).length; }
+  const hasFa = s => /[؀-ۿ]/.test(s);
+  const hasLatin = s => /[A-Za-z]/.test(s);
+  function faRatio(s) {
+    const fa = (String(s).match(/[؀-ۿ]/g) || []).length;
+    const la = (String(s).match(/[A-Za-z]/g) || []).length;
+    return fa + la ? fa / (fa + la) : 0;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function lines(s) { return String(s || '').split(/\r?\n/).map(x => x.replace(/\s+$/g, '')); }
+  function bullets(s) {
+    // textarea -> array of non-empty trimmed lines, bullets stripped
+    return lines(s).map(x => x.replace(/^\s*(?:[-•*▪●]|\d+\s*[.)\-]|[۰-۹]+\s*[.)\-]|[آ-ی]\s*[.)\-]\s)\s*/, '').trim()).filter(Boolean);
+  }
+  function splitKeywords(s) {
+    return String(s || '').split(/[,،;؛·•\n]+/).map(x => x.replace(/[.\s]+$/g, '').trim()).filter(Boolean);
+  }
+  function nowYear() { return new Date().getFullYear(); }
+  function jalaliYear(d) {
+    try {
+      const y = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric' }).format(d || new Date());
+      return parseInt(String(y).replace(/\D/g, ''), 10);
+    } catch (e) { return (d || new Date()).getFullYear() - 621; }
+  }
+  function unique(a) { return Array.from(new Set(a)); }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+  /* ---------- CRC32 / ZIP (store) / unzip ---------- */
+  const CRC_T = (function () {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  const enc = new TextEncoder(), dec = new TextDecoder('utf-8');
+
+  function zipStore(files) { // files: [{name, data:Uint8Array|string}]
+    const chunks = [], central = []; let offset = 0;
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    for (const f of files) {
+      const nameB = enc.encode(f.name);
+      const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+      const crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true); lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(lh.buffer), nameB, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, nameB.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), nameB);
+      offset += 30 + nameB.length + data.length;
+    }
+    let csize = 0; central.forEach(c => csize += c.length);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+    const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+    let total = 0; all.forEach(a => total += a.length);
+    const out = new Uint8Array(total); let p = 0; all.forEach(a => { out.set(a, p); p += a.length; });
+    return out;
+  }
+
+  async function inflateRaw(u8) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const stream = new Blob([u8]).stream().pipeThrough(ds);
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    const z = (typeof require !== 'undefined') ? require('zlib') : null;
+    if (z) return new Uint8Array(z.inflateRawSync(Buffer.from(u8)));
+    throw new Error('Decompression unsupported in this environment');
+  }
+  async function unzip(buf) { // ArrayBuffer|Uint8Array -> {name: Uint8Array}
+    const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('not a zip/docx file');
+    const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+    const out = {};
+    for (let i = 0; i < n; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true);
+      const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const lho = dv.getUint32(p + 42, true);
+      const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+      const lnl = dv.getUint16(lho + 26, true), lel = dv.getUint16(lho + 28, true);
+      const start = lho + 30 + lnl + lel;
+      const raw = u8.subarray(start, start + csz);
+      if (/^word\/(document|styles|settings)\.xml$/.test(name) || /^word\/(header|footer)\d*\.xml$/.test(name)) {
+        out[name] = method === 0 ? raw : await inflateRaw(raw);
+      }
+      p += 46 + nl + el + cl;
+    }
+    return out;
+  }
+
+  return { VERSION, normFa, toLatinDigits, toFaDigits, words, wc, hasFa, hasLatin, faRatio, esc, lines, bullets, splitKeywords,
+    nowYear, jalaliYear, unique, clamp, crc32, zipStore, unzip, enc, dec,
+    _ext: {} };
+})();
+
+/* ===== DOCX reader + writer (in-house, no dependencies) ===== */
+(function (Y) {
+  'use strict';
+  const { enc, dec, zipStore, unzip } = Y;
+  const xmlEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const xmlUnesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+
+  /* ---------- READER ---------- */
+  async function read(buf) {
+    const parts = await unzip(buf);
+    if (!parts['word/document.xml']) throw new Error('word/document.xml not found');
+    const xml = dec.decode(parts['word/document.xml']);
+    const styles = parts['word/styles.xml'] ? dec.decode(parts['word/styles.xml']) : '';
+    const paras = xml.match(/<w:p[ >][\s\S]*?<\/w:p>/g) || [];
+    const out = [], styleNames = [];
+    for (const p of paras) {
+      let t = '';
+      const re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>|<w:instrText[\s\S]*?<\/w:instrText>/g; let m;
+      while ((m = re.exec(p))) {
+        if (m[0].startsWith('<w:instrText')) continue;
+        if (m[0].startsWith('<w:tab')) t += '\t';
+        else if (m[0].startsWith('<w:br')) t += '\n';
+        else t += xmlUnesc(m[1]);
+      }
+      const st = (p.match(/<w:pStyle w:val="([^"]+)"/) || [])[1] || '';
+      t.split('\n').forEach(seg => { out.push(seg); styleNames.push(st); });
+    }
+    // ---- layout / font meta (last sectPr = body-level) ----
+    const sects = xml.match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g) || [];
+    const last = sects[sects.length - 1] || '';
+    const num = (re, s) => { const m = (s || '').match(re); return m ? parseInt(m[1], 10) : null; };
+    const meta = {
+      pageW: num(/<w:pgSz[^>]*w:w="(\d+)"/, last), pageH: num(/<w:pgSz[^>]*w:h="(\d+)"/, last),
+      mTop: num(/<w:pgMar[^>]*w:top="(-?\d+)"/, last), mRight: num(/<w:pgMar[^>]*w:right="(-?\d+)"/, last),
+      mBottom: num(/<w:pgMar[^>]*w:bottom="(-?\d+)"/, last), mLeft: num(/<w:pgMar[^>]*w:left="(-?\d+)"/, last),
+      sections: sects.length,
+      tables: (xml.match(/<w:tbl>/g) || []).length,
+      images: (xml.match(/<w:drawing>|<w:pict>/g) || []).length,
+      fonts: {}, sizes: {}, headingStyles: styleNames.filter(s => /^(Heading|heading|عنوان)/.test(s)).length,
+    };
+    const bump = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
+    for (const src of [xml, styles]) {
+      (src.match(/<w:rFonts[^>]*>/g) || []).forEach(f => {
+        const cs = (f.match(/w:cs="([^"]+)"/) || [])[1], asc = (f.match(/w:ascii="([^"]+)"/) || [])[1];
+        bump(meta.fonts, cs); bump(meta.fonts, asc);
+      });
+      (src.match(/<w:szCs? w:val="\d+"/g) || []).forEach(s => bump(meta.sizes, (s.match(/\d+/) || [])[0]));
+    }
+    return { text: out.join('\n'), lines: out, styles: styleNames, meta };
+  }
+
+  /* ---------- WRITER ---------- */
+  const PROFILES = {
+    thesis: { csFont: 'B Lotus', headFont: 'B Titr', latin: 'Times New Roman', csSize: 28, latSize: 28, capSize: 22, lineExact: 567,
+      m: { t: 1701, r: 1701, b: 1701, l: 1134 }, dir: 'rtl' },
+    form: { csFont: 'B Nazanin', headFont: 'B Titr', latin: 'Times New Roman', csSize: 24, latSize: 22, capSize: 22, lineExact: 0,
+      m: { t: 1134, r: 1134, b: 1134, l: 1134 }, dir: 'rtl' },
+    paperFa: { csFont: 'B Nazanin', headFont: 'B Titr', latin: 'Times New Roman', csSize: 24, latSize: 22, capSize: 20, lineExact: 0,
+      m: { t: 1418, r: 1418, b: 1418, l: 1418 }, dir: 'rtl' },
+    paperEn: { csFont: 'B Nazanin', headFont: 'Times New Roman', latin: 'Times New Roman', csSize: 24, latSize: 22, capSize: 20, lineExact: 0,
+      m: { t: 1418, r: 1418, b: 1418, l: 1418 }, dir: 'ltr' },
+  };
+
+  function segRuns(text, P, o) {
+    // split into placeholder / latin / rtl segments
+    const parts = [];
+    String(text).split(/(【[^】]*】)/).forEach(chunk => {
+      if (!chunk) return;
+      const ph = /^【/.test(chunk);
+      const re = /([A-Za-z0-9](?:[A-Za-z0-9 .,\-_\/+()%:@#&'=<>*]*[A-Za-z0-9)%])?)/g;
+      let last = 0, m;
+      while ((m = re.exec(chunk))) {
+        if (m.index > last) parts.push({ s: chunk.slice(last, m.index), latin: false, ph });
+        parts.push({ s: m[0], latin: true, ph });
+        last = m.index + m[0].length;
+      }
+      if (last < chunk.length) parts.push({ s: chunk.slice(last), latin: false, ph });
+    });
+    const size = o.size || null;
+    return parts.map(p => {
+      const cs = o.font || P.csFont;
+      const sz = size || P.csSize, lz = o.latSize || size || P.latSize;
+      let rpr = '';
+      rpr += `<w:rFonts w:ascii="${P.latin}" w:hAnsi="${P.latin}" w:cs="${cs}"/>`;
+      if (o.b) rpr += '<w:b/><w:bCs/>';
+      if (o.i) rpr += '<w:i/><w:iCs/>';
+      rpr += `<w:sz w:val="${p.latin ? lz : sz}"/><w:szCs w:val="${sz}"/>`;
+      if (p.ph) rpr += '<w:highlight w:val="yellow"/>';
+      if (!p.latin && P.dir === 'rtl') rpr += '<w:rtl/>';
+      return `<w:r><w:rPr>${rpr}</w:rPr><w:t xml:space="preserve">${xmlEsc(p.s)}</w:t></w:r>`;
+    }).join('');
+  }
+
+  function para(text, P, o) {
+    o = o || {};
+    const dir = o.dir || P.dir;
+    let ppr = '';
+    if (o.style) ppr += `<w:pStyle w:val="${o.style}"/>`;
+    if (o.keepNext) ppr += '<w:keepNext/>';
+    if (o.pageBreakBefore) ppr += '<w:pageBreakBefore/>';
+    if (o.numLi) ppr += '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>';
+    if (dir === 'rtl') ppr += '<w:bidi/>';
+    const sp = [];
+    if (o.before != null) sp.push(`w:before="${o.before}"`);
+    if (o.after != null) sp.push(`w:after="${o.after}"`);
+    if (sp.length) ppr += `<w:spacing ${sp.join(' ')}${P.lineExact && !o.single ? ` w:line="${P.lineExact}" w:lineRule="exact"` : ''}/>`;
+    if (o.ind) ppr += `<w:ind ${dir === 'rtl' ? 'w:right' : 'w:left'}="${o.ind}"/>`;
+    const jc = o.jc || 'both';
+    ppr += `<w:jc w:val="${jc === 'start' ? (dir === 'rtl' ? 'left' : 'left') : jc}"/>`;
+    return `<w:p><w:pPr>${ppr}</w:pPr>${text === '' ? '' : segRuns(text, P, o)}</w:p>`;
+  }
+
+  function table(rows, P, o) {
+    o = o || {};
+    const n = Math.max(...rows.map(r => r.length));
+    const total = 9071, w = Math.floor(total / n);
+    const widths = o.widths || Array(n).fill(w);
+    const b = '<w:top w:val="single" w:sz="4" w:color="000000"/><w:left w:val="single" w:sz="4" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:color="000000"/><w:right w:val="single" w:sz="4" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:color="000000"/>';
+    let x = `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/>${P.dir === 'rtl' ? '<w:bidiVisual/>' : ''}<w:tblBorders>${b}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(v => `<w:gridCol w:w="${v}"/>`).join('')}</w:tblGrid>`;
+    rows.forEach((r, ri) => {
+      x += '<w:tr>' + (ri === 0 && o.header ? '<w:trPr><w:tblHeader/></w:trPr>' : '');
+      for (let c = 0; c < n; c++) {
+        const hdr = ri === 0 && o.header;
+        x += `<w:tc><w:tcPr><w:tcW w:w="${widths[c]}" w:type="dxa"/>${hdr ? '<w:shd w:val="clear" w:color="auto" w:fill="D9E2F3"/>' : ''}</w:tcPr>`;
+        x += para(r[c] == null ? '' : String(r[c]), P, { jc: 'center', size: P.capSize, single: true, b: hdr, before: 0, after: 0 });
+        x += '</w:tc>';
+      }
+      x += '</w:tr>';
+    });
+    return x + '</w:tbl>';
+  }
+
+  function tocField(P) {
+    const f = (t, extra) => `<w:r><w:fldChar w:fldCharType="${t}"${extra || ''}/></w:r>`;
+    return `<w:p><w:pPr>${P.dir === 'rtl' ? '<w:bidi/>' : ''}</w:pPr>${f('begin', ' w:dirty="true"')}<w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r>${f('separate')}${segRuns('【برای ساخت فهرست مطالب: راست‌کلیک ← Update Field (یا F9)】', P, {})}${f('end')}</w:p>`;
+  }
+
+  function block(b, P) {
+    switch (b.t) {
+      case 'title': return para(b.text, P, { jc: 'center', b: true, size: (b.size || P.csSize + 8), font: P.headFont, before: 120, after: 120 });
+      case 'center': return para(b.text, P, { jc: 'center', b: !!b.b, size: b.size, font: b.b ? P.headFont : null, before: b.before, after: b.after });
+      case 'chapter': return para(b.text, P, { style: 'Heading1', pageBreakBefore: true, jc: 'center', b: true, font: P.headFont, before: P.lineExact ? 2268 : 480, after: 240, size: P.csSize + 4, keepNext: true });
+      case 'h1': return para(b.text, P, { dir: b.dir, style: 'Heading2', b: true, font: P.headFont, jc: 'start', before: 240, after: 120, keepNext: true, size: P.csSize + 2 });
+      case 'h2': return para(b.text, P, { dir: b.dir, style: 'Heading3', b: true, font: P.headFont, jc: 'start', before: 160, after: 80, keepNext: true });
+      case 'h3': return para(b.text, P, { dir: b.dir, b: true, font: P.headFont, jc: 'start', before: 120, after: 60, keepNext: true });
+      case 'p': return para(b.text, P, {});
+      case 'ltr': return para(b.text, P, { dir: 'ltr' });
+      case 'li': return para('• ' + b.text, P, { ind: 360 });
+      case 'todo': return para(b.text, P, {});
+      case 'field': return para(b.label + ' ' + b.value, P, { jc: 'start', single: true });
+      case 'caption': return para(b.text, P, { jc: 'center', size: P.capSize, b: true, font: P.csFont, before: 120, after: 60 });
+      case 'table': return table(b.rows, P, b) + para('', P, { single: true });
+      case 'pb': return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+      case 'sp': return Array(b.n || 1).fill(para('', P, {})).join('');
+      case 'toc': return tocField(P);
+      default: return '';
+    }
+  }
+
+  function sectPr(s, P) {
+    const m = P.m;
+    return `<w:sectPr>${s.footer ? '<w:footerReference w:type="default" r:id="rIdF1"/>' : ''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${m.t}" w:right="${m.r}" w:bottom="${m.b}" w:left="${m.l}" w:header="709" w:footer="709" w:gutter="0"/>${s.fmt || s.start ? `<w:pgNumType${s.fmt ? ` w:fmt="${s.fmt}"` : ''}${s.start ? ` w:start="${s.start}"` : ''}/>` : ''}${P.dir === 'rtl' ? '<w:bidi/>' : ''}</w:sectPr>`;
+  }
+
+  function build(doc) {
+    const P = Object.assign({}, PROFILES[doc.profile || 'form'], doc.override || {});
+    const secs = doc.sections || [{ blocks: doc.blocks || [], footer: true }];
+    let body = '';
+    secs.forEach((s, i) => {
+      const html = (s.blocks || []).map(b => block(b, P)).join('');
+      const isLast = i === secs.length - 1;
+      if (isLast) body += html + sectPr(s, P);
+      else body += html + `<w:p><w:pPr>${P.dir === 'rtl' ? '<w:bidi/>' : ''}${sectPr(s, P)}</w:pPr></w:p>`;
+    });
+    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}</w:body></w:document>`;
+    const rf = `<w:rFonts w:ascii="${P.latin}" w:hAnsi="${P.latin}" w:cs="${P.csFont}" w:eastAsia="${P.latin}"/>`;
+    const hf = n => `<w:rFonts w:ascii="${P.latin}" w:hAnsi="${P.latin}" w:cs="${P.headFont}"/>`;
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}>
+<w:docDefaults><w:rPrDefault><w:rPr>${rf}<w:sz w:val="${P.latSize}"/><w:szCs w:val="${P.csSize}"/><w:lang w:val="en-US" w:bidi="fa-IR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>${P.dir === 'rtl' ? '<w:bidi/>' : ''}<w:spacing w:after="0"${P.lineExact ? ` w:line="${P.lineExact}" w:lineRule="exact"` : ' w:line="276" w:lineRule="auto"'}/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="0"/></w:pPr><w:rPr>${hf()}<w:b/><w:bCs/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="1"/></w:pPr><w:rPr>${hf()}<w:b/><w:bCs/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="2"/></w:pPr><w:rPr>${hf()}<w:b/><w:bCs/></w:rPr></w:style>
+</w:styles>`;
+    const settingsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ${NS}><w:updateFields w:val="true"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/></w:settings>`;
+    const fld = t => `<w:r><w:fldChar w:fldCharType="${t}"/></w:r>`;
+    const footerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}><w:p><w:pPr>${P.dir === 'rtl' ? '<w:bidi/>' : ''}<w:jc w:val="center"/></w:pPr>${fld('begin')}<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>${fld('separate')}<w:r><w:rPr><w:rFonts w:cs="${P.csFont}"/><w:sz w:val="${P.latSize}"/><w:szCs w:val="${P.csSize}"/></w:rPr><w:t>1</w:t></w:r>${fld('end')}</w:p></w:ftr>`;
+    const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
+    const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
+    const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSet" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdF1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`;
+    const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(doc.title || '')}</dc:title><dc:creator>${xmlEsc(doc.author || 'Yazdi Research Studio')}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString()}</dcterms:created></cp:coreProperties>`;
+    return zipStore([
+      { name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: rels },
+      { name: 'docProps/core.xml', data: core },
+      { name: 'word/document.xml', data: documentXml }, { name: 'word/styles.xml', data: stylesXml },
+      { name: 'word/settings.xml', data: settingsXml }, { name: 'word/footer1.xml', data: footerXml },
+      { name: 'word/_rels/document.xml.rels', data: docRels },
+    ]);
+  }
+
+  // plain-text / markdown export of the same model
+  function toText(doc) {
+    const out = [];
+    (doc.sections || [{ blocks: doc.blocks }]).forEach(s => (s.blocks || []).forEach(b => {
+      switch (b.t) {
+        case 'title': case 'center': out.push(b.text); break;
+        case 'chapter': out.push('', b.text, '='.repeat(Math.min(40, b.text.length))); break;
+        case 'h1': out.push('', b.text); break;
+        case 'h2': case 'h3': out.push(b.text); break;
+        case 'li': out.push('  • ' + b.text); break;
+        case 'field': out.push(b.label + ' ' + b.value); break;
+        case 'table': b.rows.forEach(r => out.push(r.join(' | '))); break;
+        case 'sp': case 'pb': out.push(''); break;
+        case 'toc': out.push('[فهرست مطالب — در Word به‌روزرسانی شود]'); break;
+        default: if (b.text != null) out.push(b.text);
+      }
+    }));
+    return out.join('\n');
+  }
+
+  Y.docx = { read, build, toText, PROFILES };
+})(YRS);
+
+/* ===== Section parser + rules engine (proposal / paper / thesis) ===== */
+(function (Y) {
+  'use strict';
+  const { normFa, toLatinDigits, wc, words, splitKeywords, faRatio } = Y;
+
+  /* ---------- heading detection ---------- */
+  function headKey(line) {
+    let t = toLatinDigits(normFa(line)).replace(/‌/g, ' ').replace(/\t.*$/, '').trim();
+    t = t.replace(/^[\s\d.\-–—:)(\]\[#*•]+/, '');
+    t = t.replace(/^(?:[ivxIVX]{1,4}|[A-Za-z])\.\s+/, '');
+    t = t.replace(/^(?:الف|[آ-ی])\s*[-–—:]\s*/, '');
+    t = t.replace(/^[\s\d.\-–—:)(\]\[#*•]+/, '');
+    return t.trim().toLowerCase();
+  }
+  const tocLike = l => /\t\s*[\d۰-۹]+\s*$/.test(l) || /(\.{4,}|…{2,})\s*[\d۰-۹]+\s*$/.test(l) || /\s{4,}[\d۰-۹]{1,3}\s*$/.test(l);
+  const B = '(?=$|[^\\p{L}])';
+  const mk = s => new RegExp(s, 'u');
+
+  const PAPER_DEFS = [
+    { id: 'abstract', re: mk('^(abstract|چکیده|خلاصه)' + B), inline: true },
+    { id: 'keywords', re: mk('^(keywords?|key words|index terms|کلمات کلیدی|کلید ?واژه ?ها?|واژگان کلیدی|واژه ?های کلیدی)' + B), inline: true },
+    { id: 'introduction', re: mk('^(introduction|مقدمه)' + B) },
+    { id: 'related', re: mk('^(related works?|literature review|background(?: and related works?)?|review of (?:the )?literature|مروری بر (?:پیشینه|ادبیات|کارهای)|پیشینه(?: پژوهش| تحقیق)?|کارهای (?:مرتبط|پیشین|انجام شده)|مرور (?:ادبیات|پیشینه))') },
+    { id: 'methodology', re: mk('^(methods?|methodology|materials and methods|proposed (?:method|approach|scheme|algorithm|model|framework|system)|system model|روش(?: شناسی| پیشنهادی| تحقیق| پژوهش)?)' + B) },
+    { id: 'results', re: mk('^(results?|evaluations?|experiments?|experimental (?:results|evaluation|setup)|results and discussion|performance (?:evaluation|analysis)|discussion|simulation results|نتایج|ارزیابی|یافته ?ها|بحث|بررسی نتایج)') },
+    { id: 'conclusion', re: mk('^(conclusions?|concluding remarks|summary and conclusions?|نتیجه ?گیری)') },
+    { id: 'references', re: mk('^(references|bibliography|منابع|مراجع|فهرست منابع)' + B) },
+    { id: 'appendices', re: mk('^(appendix|appendices|ضمایم|ضمائم|پیوست)') },
+    { id: 'acknowledgements', re: mk('^(acknowledg(?:e)?ments?|تقدیر|سپاس)') },
+    { id: 'authorinfo', re: mk("^(authors?['’]? ?(?:information|biograph(?:y|ies)|contributions?)|about the authors?|اطلاعات نویسند)") },
+  ];
+
+  const PROPOSAL_DEFS = [
+    { id: 'title_fa', re: mk('^عنوان (?:تحقیق|پایان ?نامه|پژوهش)? ?(?:به زبان فارسی)?\\s*$|^عنوان (?:تحقیق|پایان ?نامه|پژوهش) ?به زبان فارسی|^عنوان پایان ?نامه') },
+    { id: 'title_en', re: mk('^عنوان (?:تحقیق|پایان ?نامه|پژوهش)? ?به زبان (?:انگلیسی|لاتین)') },
+    { id: 'keywords', re: mk('^کلمات کلیدی|^کلید ?واژه|^keywords?') },
+    { id: 'student', re: mk('^اطلاعات مربوط به دانشجو') },
+    { id: 'advisor', re: mk('^اطلاعات مربوط به استاد راهنما') },
+    { id: 'consultant', re: mk('^اطلاعات مربوط به استاد(?:ان)?(?: یا استاد)? مشاور') },
+    { id: 'rtype', re: mk('^نوع کار تحقیقاتی') },
+    { id: 'mainq', re: mk('^پرسش اصلی') },
+    { id: 'questions', re: mk('^(?:س[وؤ]الات|پرسش(?: ?ها)?ی? تحقیق)') },
+    { id: 'problem', re: mk('^بیان مس[ئأا]له') },
+    { id: 'importance', re: mk('^اهمیت و ضرورت') },
+    { id: 'literature', re: mk('^(?:سوابق|پیشینه|مرور (?:ادبیات|پیشینه)|مروری بر)') },
+    { id: 'hypotheses', re: mk('^فرضیه') },
+    { id: 'objectives', re: mk('^اهداف') },
+    { id: 'beneficiaries', re: mk('^(?:در صورت داشتن هدف کاربردی|بهره ?وران)') },
+    { id: 'innovation', re: mk('^(?:جنبه|نوآوری)') },
+    { id: 'variables', re: mk('^(?:متغیر|متغیرهای)') },
+    { id: 'datacoll', re: mk('^روش گردآوری') },
+    { id: 'tools', re: mk('^ابزار گردآوری') },
+    { id: 'population', re: mk('^(?:جامعه آماری|نمونه ?گیری)') },
+    { id: 'analysis', re: mk('^(?:روش(?: ?ها)?ی? (?:و ابزار )?تجزیه|ابزار تجزیه|روش تجزیه)') },
+    { id: 'method', re: mk('^روش (?:کار|تحقیق|پژوهش)') },
+    { id: 'lab', re: mk('^(?:استفاده از )?امکانات آزمایشگاهی') },
+    { id: 'timeline', re: mk('^زمان ?بندی') },
+    { id: 'references', re: mk('^(?:فهرست )?(?:منابع|مراجع)') },
+  ];
+
+  const THESIS_DEFS = [
+    { id: 'bismillah', re: mk('بسم الله|بسم اللّه') , maxw: 6 },
+    { id: 'ethics', re: mk('^منشور اخلاق') },
+    { id: 'originality', re: mk('^(?:تعهد ?نامه(?: اصالت)?|فرم اصالت)'), maxw: 14 },
+    { id: 'dedication', re: mk('^تقدیم' + B) },
+    { id: 'ack', re: mk('^(?:سپاس ?گزاری|تقدیر و تشکر|قدردانی|سپاس)') },
+    { id: 'toc', re: mk('^فهرست مطالب') },
+    { id: 'tables_list', re: mk('^فهرست جدول') },
+    { id: 'figs_list', re: mk('^فهرست (?:شکل|نمودار|نقشه|اشکال)') },
+    { id: 'abstract_fa', re: mk('^چکیده' + B), inline: true },
+    { id: 'abstract_en', re: mk('^abstract' + B), inline: true },
+    { id: 'keywords_fa', re: mk('^(?:کلمات کلیدی|کلید ?واژه)'), inline: true },
+    { id: 'keywords_en', re: mk('^key ?words?'), inline: true },
+    { id: 'chapter', re: mk('^فصل (?:اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|\\d+)'), maxw: 14 },
+    { id: 'ref_fa', re: mk('^(?:فهرست )?منابع فارسی') },
+    { id: 'ref_en', re: mk('^(?:فهرست )?منابع (?:انگلیسی|غیر ?فارسی|لاتین)|^references' + B) },
+    { id: 'references', re: mk('^(?:فهرست )?(?:منابع(?: و مآخذ| و مأخذ)?|مراجع)' + B) },
+    { id: 'appendices', re: mk('^(?:پیوست|ضمائم|ضمایم)') },
+  ];
+
+  const DEFS = { paper: PAPER_DEFS, proposal: PROPOSAL_DEFS, thesis: THESIS_DEFS };
+
+  function parse(docType, text, opts) {
+    opts = opts || {};
+    const lines = Y.lines(text);
+    const defs = DEFS[docType] || PAPER_DEFS;
+    const inlineAll = docType === 'proposal';
+    // TOC region (thesis): skip headings between "فهرست مطالب" and the real abstract
+    let tocFrom = -1, tocTo = -1;
+    if (docType === 'thesis') {
+      for (let i = 0; i < lines.length; i++) {
+        const k = headKey(lines[i]);
+        if (tocFrom < 0 && /^فهرست مطالب/.test(k) && !tocLike(lines[i])) tocFrom = i;
+        else if (tocFrom >= 0 && /^چکیده(?=$|[:\s])/.test(k) && !tocLike(lines[i]) && i - tocFrom > 3) { tocTo = i; break; }
+      }
+    }
+    const heads = [];
+    lines.forEach((line, i) => {
+      const raw = line.trim(); if (!raw) return;
+      if (tocLike(raw) && docType !== 'proposal') return;
+      let key = headKey(raw);
+      if (inlineAll) key = headKey(raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' '));
+      const nw = wc(key);
+      const inRegion = tocFrom >= 0 && i > tocFrom && (tocTo < 0 ? false : i < tocTo);
+      for (const d of defs) {
+        if (!d.re.test(key)) continue;
+        if (inRegion && !/^(tables_list|figs_list)$/.test(d.id)) break;
+        const lim = d.maxw || 8;
+        if (!inlineAll && !d.inline && nw > lim) continue;
+        if (!inlineAll && d.inline && nw > 60 && !/[:：\-–—]/.test(raw.slice(0, 25))) continue;
+        heads.push({ id: d.id, line: i, raw });
+        break;
+      }
+    });
+    const sections = {}; const order = [];
+    let chapterNo = 0;
+    heads.forEach((h, idx) => {
+      const nxt = heads[idx + 1] ? heads[idx + 1].line : lines.length;
+      let id = h.id;
+      if (id === 'chapter') { chapterNo++; id = 'ch' + chapterNo; }
+      const body = lines.slice(h.line + 1, nxt).join('\n');
+      const first = lines[h.line];
+      const sec = sections[id] || (sections[id] = { id, found: true, head: h.raw, line: h.line, text: '' });
+      sec.text += (sec.text ? '\n' : '') + (inlineAll || DEFS[docType].find(d => d.id === h.id && d.inline) ? first + '\n' : '') + body;
+      order.push(id);
+    });
+    Object.values(sections).forEach(s => { s.wc = wc(s.text); });
+    // title
+    let title = '';
+    for (const l of lines) { const t = l.trim(); if (t && wc(t) >= 2 && !/^(\d+|page|vol)/i.test(t)) { title = t; break; } }
+    const firstHead = heads.length ? heads[0].line : lines.length;
+    if (docType === 'paper') { const pre = lines.slice(0, firstHead).filter(x => x.trim()); if (pre.length) title = pre[0].trim(); else title = ''; }
+    return { lines, sections, order, title, heads };
+  }
+
+  /* ---------- references / citations ---------- */
+  function parseRefs(text) {
+    const L = Y.lines(text).map(x => x.trim()).filter(Boolean);
+    const entries = [];
+    const numRe = /^(?:\[\s*([\d۰-۹]{1,3})\s*\]|\(\s*([\d۰-۹]{1,3})\s*\)|([\d۰-۹]{1,3})\s*[.)\-])\s*/;
+    const anyNumbered = L.some(l => numRe.test(l));
+    L.forEach(l => {
+      const m = l.match(numRe);
+      if (m) entries.push({ n: parseInt(toLatinDigits(m[1] || m[2] || m[3]), 10), text: l.replace(numRe, '') });
+      else if (anyNumbered && entries.length) entries[entries.length - 1].text += ' ' + l;
+      else entries.push({ n: null, text: l });
+    });
+    const ny = Y.nowYear();
+    entries.forEach(e => {
+      const t = toLatinDigits(e.text);
+      const m = t.match(/\b(19[5-9]\d|20[0-4]\d)\b/);
+      let y = m ? +m[1] : null;
+      if (!y) { const j = t.match(/\b(13\d\d|14[0-4]\d)\b/); if (j) y = +j[1] + 621; }
+      e.year = y && y <= ny + 1 ? y : null;
+      e.fa = faRatio(e.text) > 0.5;
+    });
+    return { entries, numbered: anyNumbered };
+  }
+  function bodyCitations(text) {
+    const set = new Set(); const t = toLatinDigits(text);
+    const re = /\[\s*(\d{1,3}(?:\s*[-–,،]\s*\d{1,3})*)\s*\]/g; let m;
+    while ((m = re.exec(t))) {
+      m[1].split(/[,،]/).forEach(part => {
+        const r = part.split(/[-–]/).map(x => parseInt(x, 10));
+        if (r.length === 2 && r[1] >= r[0] && r[1] - r[0] < 60) for (let k = r[0]; k <= r[1]; k++) set.add(k);
+        else if (!isNaN(r[0])) set.add(r[0]);
+      });
+    }
+    return set;
+  }
+  function authorYearCites(text) {
+    return (text.match(/\([A-Z؀-ۿ][^()]{1,60}?,?\s*(?:19|20|13|14)\d\d[a-z]?\)/g) || []).length;
+  }
+
+  /* ---------- rule registry ---------- */
+  const RULES = [];
+  function R(doc, id, group, sev, title, src, fix, auto) { RULES.push({ doc, id, group, sev, title, src, fix, auto: auto || null }); }
+  const P = (s, m) => ({ s, m });
+  const pass = m => P('pass', m), fail = m => P('fail', m), warn = m => P('warn', m), na = m => P('na', m);
+  const S = (c, id) => c.sections[id];
+  const has = (c, id) => !!(c.sections[id] && c.sections[id].wc > 0 || (c.sections[id] && c.sections[id].found));
+  const missing = id => fail('بخش یافت نشد؛ عنوان آن باید در متن به‌صورت یک سرتیتر مجزا بیاید.');
+  const rx = (re, t) => re.test(normFa(t).replace(/‌/g, ' '));
+  const REF_SRC = 'جزوه «ساختار مقالات پژوهشی» – ۹) منابع';
+
+  /* ===== PAPER ===== */
+  const PS = 'جزوه «ساختار مقالات پژوهشی» (دکتر مهران‌زاده)';
+  R('paper', 'P-TITLE-1', 'عنوان', 'major', 'عنوان مختصر و توصیف‌کنندهٔ موضوع', PS + ' – ۱) عنوان', 'عنوان را به‌صورت جمله‌ای کوتاه (ترجیحاً ≤ ۲۰ کلمه) بنویسید.', c => {
+    const n = wc(c.title); if (!n) return fail('عنوان یافت نشد (اولین سطر متن باید عنوان باشد).');
+    return n <= 20 ? pass(`${n} کلمه`) : n <= 30 ? warn(`${n} کلمه؛ کمی بلند است.`) : fail(`${n} کلمه؛ بیش‌ازحد طولانی است.`);
+  });
+  R('paper', 'P-TITLE-2', 'عنوان', 'minor', 'عنوان شامل کلمات کلیدی موضوع است', PS + ' – ۱) عنوان', 'حداقل یکی از کلیدواژه‌های اصلی را در عنوان بیاورید.', c => {
+    const k = c.keywords; if (!k.length) return na('کلیدواژه‌ای شناسایی نشد.');
+    const t = normFa(c.title).toLowerCase();
+    return k.some(x => x.length > 2 && t.includes(normFa(x).toLowerCase().split(/\s+/)[0])) ? pass() : warn('هیچ‌کدام از کلیدواژه‌ها در عنوان دیده نشد.');
+  });
+  R('paper', 'P-ABS-1', 'چکیده', 'critical', 'وجود چکیده', PS + ' – ۲) چکیده', 'بخش Abstract/چکیده را اضافه کنید.', c => has(c, 'abstract') ? pass() : missing());
+  R('paper', 'P-ABS-2', 'چکیده', 'major', 'طول چکیده بین ۱۵۰ تا ۲۵۰ کلمه', PS + ' – ۲) چکیده', 'چکیده را به ۱۵۰–۲۵۰ کلمه برسانید.', c => {
+    if (!has(c, 'abstract')) return na(); const n = S(c, 'abstract').wc - 1;
+    return n >= 150 && n <= 250 ? pass(`${n} کلمه`) : (n >= 120 && n < 150) || (n > 250 && n <= 300) ? warn(`${n} کلمه`) : fail(`${n} کلمه`);
+  });
+  R('paper', 'P-ABS-3', 'چکیده', 'major', 'چکیده شامل هدف، روش، نتایج اصلی و اهمیت است', PS + ' – ۲) چکیده', 'چهار عنصر هدف/روش/نتیجه/اهمیت را در چکیده بیاورید.', c => {
+    if (!has(c, 'abstract')) return na(); const t = S(c, 'abstract').text;
+    const chk = {
+      'هدف': /(aim|objective|goal|purpose|this (paper|study|work|article)|هدف|منظور|مسئله|مساله|پژوهش حاضر|این مقاله)/i,
+      'روش': /(method|approach|using|based on|algorithm|model|framework|propos|روش|رویکرد|الگوریتم|مبتنی|با استفاده|پیشنهاد)/i,
+      'نتایج': /(result|show|demonstrat|achiev|outperform|improv|reduc|increas|نتایج|نشان داد|بهبود|کاهش|افزایش|دست یافت)/i,
+      'اهمیت': /(significan|contribut|impact|applicab|important|implication|اهمیت|کاربرد|سهم|نوآوری|مفید)/i,
+    };
+    const miss = Object.keys(chk).filter(k => !chk[k].test(t));
+    return miss.length === 0 ? pass() : miss.length === 1 ? warn('کم است: ' + miss.join('، ')) : fail('کم است: ' + miss.join('، '));
+  });
+  R('paper', 'P-KW-1', 'کلیدواژه', 'major', '۳ تا ۷ کلیدواژه', PS + ' – ۳) کلمات کلیدی', 'بین ۳ تا ۷ کلمه/عبارت کوتاه بنویسید.', c => {
+    const n = c.keywords.length; if (!n) return fail('کلیدواژه یافت نشد.');
+    return n >= 3 && n <= 7 ? pass(n + ' مورد') : fail(n + ' مورد');
+  });
+  R('paper', 'P-INTRO-1', 'مقدمه', 'critical', 'وجود مقدمه', PS + ' – ۴) مقدمه', null, c => has(c, 'introduction') ? pass() : missing());
+  R('paper', 'P-INTRO-2', 'مقدمه', 'major', 'پیش‌زمینه و بیان مسئله', PS + ' – ۴) مقدمه', 'در ابتدای مقدمه موضوع و اهمیت آن، سپس مسئلهٔ تحقیق را بنویسید.', c => {
+    if (!has(c, 'introduction')) return na(); const t = S(c, 'introduction').text;
+    const bg = /(background|importance|recent|increasing|widely|growing|پیش ?زمینه|اهمیت|امروزه|با گسترش|روزافزون)/i.test(t);
+    const pr = /(problem|challenge|issue|however|limitation|مسئله|مساله|مشکل|چالش|اما|با این حال)/i.test(t);
+    return bg && pr ? pass() : !bg && !pr ? fail('نه پیش‌زمینه دیده شد نه بیان مسئله.') : warn(bg ? 'بیان مسئله/چالش دیده نشد.' : 'پیش‌زمینه/اهمیت موضوع دیده نشد.');
+  });
+  R('paper', 'P-INTRO-3', 'مقدمه', 'major', 'هدف و سؤالات اصلی پژوهش', PS + ' – ۴) مقدمه', 'هدف/سؤال تحقیق را صریحاً بنویسید.', c => {
+    if (!has(c, 'introduction')) return na();
+    return /(objective|aim|goal|research question|RQ\d?|we propose|this paper (proposes|presents)|contribution|هدف|پرسش|سؤال|سوال|نوآوری|مشارکت)/i.test(S(c, 'introduction').text) ? pass() : fail('هدف یا سؤال پژوهش دیده نشد.');
+  });
+  R('paper', 'P-INTRO-4', 'مقدمه', 'minor', 'توضیح ساختار مقاله', PS + ' – ۴) مقدمه', 'یک پاراگراف انتهایی دربارهٔ ساختار بخش‌ها اضافه کنید.', c => {
+    if (!has(c, 'introduction')) return na();
+    return /(rest of (this|the) (paper|article)|paper is (organized|structured)|remainder of|organi[sz]ation of|ساختار (مقاله|پژوهش)|ادامهٔ? (این )?مقاله|در بخش (دوم|۲|2)|section (2|ii))/i.test(S(c, 'introduction').text) ? pass() : warn('پاراگراف ساختار مقاله دیده نشد.');
+  });
+  R('paper', 'P-REL-1', 'پیشینه', 'critical', 'وجود بخش مرور پیشینه / کارهای مرتبط', PS + ' – ۵) مروری بر پیشینه', null, c => has(c, 'related') ? pass() : missing());
+  R('paper', 'P-REL-2', 'پیشینه', 'major', 'تحلیل شکاف پژوهشی کارهای قبلی', PS + ' – ۵) مروری بر پیشینه', 'بنویسید کارهای قبلی چه محدودیتی دارند و مقالهٔ شما کدام شکاف را پر می‌کند.', c => {
+    if (!has(c, 'related')) return na();
+    return /(gap|limitation|lack|shortcoming|drawback|however|neglect|not (address|consider)|شکاف|خلأ|خلا|محدودیت|نقص|کمبود|اما|با این حال|نادیده)/i.test(S(c, 'related').text) ? pass() : fail('عبارتی دال بر تحلیل شکاف/محدودیت کارهای قبلی دیده نشد.');
+  });
+  R('paper', 'P-MET-1', 'روش‌شناسی', 'critical', 'وجود بخش روش‌شناسی', PS + ' – ۶) روش‌شناسی', null, c => has(c, 'methodology') ? pass() : missing());
+  R('paper', 'P-MET-2', 'روش‌شناسی', 'major', 'طراحی پژوهش، گردآوری داده و تحلیل داده', PS + ' – ۶) روش‌شناسی', 'سه جزء را بنویسید: طراحی پژوهش، ابزار/تکنیک گردآوری، روش تحلیل.', c => {
+    if (!has(c, 'methodology')) return na(); const t = S(c, 'methodology').text;
+    const m = {
+      'طراحی پژوهش': /(design|experimental|descriptive|analytical|simulation|framework|architecture|طراحی|آزمایشی|توصیفی|تحلیلی|شبیه|معماری|چارچوب)/i,
+      'گردآوری داده': /(data ?set|data collection|questionnaire|sample|participants|benchmark|workload|trace|داده|پرسشنامه|نمونه|مجموعه ?داده|بارکاری)/i,
+      'تحلیل داده': /(statistic|metric|evaluat|analysis|t-test|ANOVA|regression|measure|آمار|تحلیل|معیار|رگرسیون|ارزیابی)/i,
+    };
+    const miss = Object.keys(m).filter(k => !m[k].test(t));
+    return !miss.length ? pass() : miss.length === 1 ? warn('کم است: ' + miss[0]) : fail('کم است: ' + miss.join('، '));
+  });
+  R('paper', 'P-RES-1', 'نتایج', 'critical', 'وجود بخش نتایج/ارزیابی', PS + ' – ۷) نتایج', null, c => has(c, 'results') ? pass() : missing());
+  R('paper', 'P-RES-2', 'نتایج', 'major', 'استفاده از جدول، نمودار یا شکل', PS + ' – ۷) نتایج', 'یافته‌ها را با جدول/نمودار نشان دهید و در متن به آن‌ها ارجاع دهید.', c => {
+    if (!has(c, 'results')) return na();
+    const n = (S(c, 'results').text.match(/(table|fig\.?|figure|chart|جدول|شکل|نمودار)\s*\(?\s*[\d۰-۹]/gi) || []).length;
+    return n >= 2 ? pass(n + ' ارجاع') : n === 1 ? warn('فقط یک ارجاع') : fail('ارجاعی به جدول/شکل نیست.');
+  });
+  R('paper', 'P-RES-3', 'نتایج', 'major', 'تفسیر نتایج و مقایسه با تحقیقات پیشین', PS + ' – ۷) نتایج', 'نتایج را با روش‌های پایه/کارهای پیشین مقایسه کنید.', c => {
+    if (!has(c, 'results')) return na();
+    return /(compar|outperform|baseline|previous (work|stud)|state-of-the-art|مقایسه|پیشین|نسبت به|پایه)/i.test(S(c, 'results').text) ? pass() : fail('مقایسه با کارهای پیشین دیده نشد.');
+  });
+  R('paper', 'P-RES-4', 'نتایج', 'minor', 'توضیح اینکه نتایج چگونه شکاف را پر می‌کند', PS + ' – ۷) نتایج', null, c => {
+    if (!has(c, 'results')) return na();
+    return /(address|fill|gap|overcome|solv|resolve|حل|رفع|شکاف|پاسخ)/i.test(S(c, 'results').text + (has(c, 'conclusion') ? S(c, 'conclusion').text : '')) ? pass() : warn('پیوند نتایج با مسئله/شکاف دیده نشد.');
+  });
+  R('paper', 'P-RES-5', 'نتایج', 'major', 'بررسی محدودیت‌های تحقیق', PS + ' – ۷) نتایج', 'یک پاراگراف دربارهٔ محدودیت‌ها بنویسید.', c => {
+    const t = (S(c, 'results') || { text: '' }).text + (S(c, 'conclusion') || { text: '' }).text;
+    return /(limitation|threat|constraint|محدودیت)/i.test(t) ? pass() : fail('محدودیت‌های پژوهش ذکر نشده است.');
+  });
+  R('paper', 'P-RES-6', 'نتایج', 'minor', 'پیشنهاد برای تحقیقات آینده', PS + ' – ۷) نتایج', null, c => {
+    const t = (S(c, 'results') || { text: '' }).text + (S(c, 'conclusion') || { text: '' }).text;
+    return /(future (work|research|stud|direction)|پیشنهاد(?:ات)? (?:آتی|آینده)|تحقیقات آینده|کارهای آینده|پژوهش‌?های آینده)/i.test(t) ? pass() : warn('کارهای آینده ذکر نشده است.');
+  });
+  R('paper', 'P-CON-1', 'نتیجه‌گیری', 'critical', 'وجود نتیجه‌گیری', PS + ' – ۸) نتیجه‌گیری', null, c => has(c, 'conclusion') ? pass() : missing());
+  R('paper', 'P-CON-2', 'نتیجه‌گیری', 'minor', 'مختصر بودن و بدون تکرار جزئیات', PS + ' – ۸) نتیجه‌گیری', 'نتیجه‌گیری را کوتاه (≈۱۰۰–۳۵۰ کلمه) و بدون تکرار جزئیات بنویسید.', c => {
+    if (!has(c, 'conclusion')) return na(); const n = S(c, 'conclusion').wc, tot = Math.max(1, wc(c.text));
+    return n >= 40 && n <= 400 && n / tot < 0.15 ? pass(n + ' کلمه') : warn(n + ' کلمه (' + Math.round(100 * n / tot) + '٪ کل متن)');
+  });
+  R('paper', 'P-CON-3', 'نتیجه‌گیری', 'minor', 'تأکید بر اهمیت و کاربرد عملی', PS + ' – ۸) نتیجه‌گیری', null, c => {
+    if (!has(c, 'conclusion')) return na();
+    return /(application|practical|implication|deploy|real-world|importance|کاربرد|عملی|اهمیت)/i.test(S(c, 'conclusion').text) ? pass() : warn('کاربرد/اهمیت عملی ذکر نشده است.');
+  });
+  R('paper', 'P-REF-1', 'منابع', 'critical', 'وجود فهرست منابع', REF_SRC, null, c => c.refs.entries.length ? pass(c.refs.entries.length + ' منبع') : missing());
+  R('paper', 'P-REF-2', 'منابع', 'major', 'یکسان بودن قالب ارجاع‌دهی', REF_SRC + ' (APA/IEEE/MLA…)', 'یک قالب واحد (مطابق مجلهٔ هدف) به کار ببرید.', c => {
+    const e = c.refs.entries; if (!e.length) return na();
+    const numbered = e.filter(x => x.n != null).length;
+    const noYear = e.filter(x => !x.year).length;
+    if (numbered && numbered !== e.length) return fail('بخشی از منابع شماره‌دار و بخشی بی‌شماره‌اند.');
+    if (noYear > Math.max(1, e.length * 0.2)) return warn(noYear + ' منبع بدون سال انتشار.');
+    return pass(c.refs.numbered ? 'شماره‌دار (IEEE-like)' : 'نویسنده-سال');
+  });
+  R('paper', 'P-REF-3', 'منابع', 'major', 'تطابق ارجاعات درون‌متنی با فهرست منابع', REF_SRC, 'هر منبع حداقل یک بار در متن ارجاع شود و هر ارجاع در فهرست باشد.', c => {
+    const e = c.refs.entries; if (!e.length) return na();
+    if (!c.refs.numbered) return c.authorYear > 0 ? pass('ارجاع نویسنده-سال: ' + c.authorYear + ' مورد') : warn('ارجاع درون‌متنی شناسایی نشد.');
+    const have = new Set(e.map(x => x.n)); const cited = c.cited;
+    const dangling = [...cited].filter(n => !have.has(n)).sort((a, b) => a - b);
+    const unused = [...have].filter(n => n != null && !cited.has(n)).sort((a, b) => a - b);
+    if (!cited.size) return fail('هیچ ارجاع [n] در متن پیدا نشد.');
+    if (dangling.length) return fail('ارجاع بدون منبع: ' + dangling.slice(0, 8).map(n => '[' + n + ']').join(' '));
+    if (unused.length) return warn('منابع بدون ارجاع در متن: ' + unused.slice(0, 8).map(n => '[' + n + ']').join(' '));
+    return pass('همهٔ ' + have.size + ' منبع ارجاع شده‌اند');
+  });
+  R('paper', 'P-REF-4', 'منابع', 'minor', 'تازگی منابع (حداقل ۴۰٪ سه سال اخیر)', 'جزوه «پروپوزال» – مرور ادبیات (معیار سه‌سالهٔ اخیر)', 'منابع تازه‌تر اضافه کنید.', c => recency(c));
+  R('paper', 'P-AUTH-1', 'نویسندگان', 'minor', 'اطلاعات نویسندگان (وابستگی و تماس)', PS + ' – ۱۲) اطلاعات نویسندگان', 'نام، وابستگی دانشگاهی و ایمیل را اضافه کنید.', c => {
+    const em = /[\w.+-]+@[\w-]+\.[\w.-]+/.test(c.text), af = /(university|institute|department|faculty|دانشگاه|گروه|دانشکده|پژوهشگاه)/i.test(c.text);
+    return em && af ? pass() : em || af ? warn(em ? 'وابستگی دانشگاهی دیده نشد.' : 'ایمیل تماس دیده نشد.') : fail('اطلاعات نویسنده دیده نشد.');
+  });
+  R('paper', 'P-ORDER-1', 'ساختار', 'minor', 'ترتیب استاندارد بخش‌ها', PS, null, c => {
+    const std = ['abstract', 'keywords', 'introduction', 'related', 'methodology', 'results', 'conclusion', 'references'];
+    const idx = std.map(id => c.order.indexOf(id)).filter(i => i >= 0);
+    for (let i = 1; i < idx.length; i++) if (idx[i] < idx[i - 1]) return warn('ترتیب بخش‌ها با ساختار استاندارد منطبق نیست.');
+    return pass();
+  });
+  R('paper', 'P-PLACE-1', 'ساختار', 'critical', 'هیچ جای‌خالی تکمیل‌نشده (【…】) نمانده', 'اصل صداقت علمی — عدم جعل/ادعای بی‌پشتوانه', 'همهٔ جای‌خالی‌ها را با محتوای واقعی پر کنید.', c => c.placeholders ? fail(c.placeholders + ' جای‌خالی باقی است.') : pass());
+  R('paper', 'P-M1', 'اخلاق و ارسال', 'major', 'مقاله هم‌زمان برای چند مجله ارسال نشده (ارسال موازی)', 'جزوه «روش تحقیق» – رعایت اخلاق: ارسال موازی/مجدد', null);
+  R('paper', 'P-M2', 'اخلاق و ارسال', 'critical', 'متن بدون سرقت ادبی است و همهٔ منابع ارجاع شده‌اند', 'جزوه – اخلاق: سرقت ادبی', null);
+  R('paper', 'P-M3', 'اخلاق و ارسال', 'critical', 'داده‌ها و نتایج واقعی‌اند (بدون جعل و تحریف)', 'جزوه – اخلاق: جعل/تحریف داده‌ها', null);
+  R('paper', 'P-M4', 'اخلاق و ارسال', 'major', 'قالب ارجاع و ساختار مطابق راهنمای مجلهٔ هدف است', PS + ' – ۹) منابع', null);
+  R('paper', 'P-M5', 'اخلاق و ارسال', 'major', 'فهرست نویسندگان صحیح است (بدون نویسندهٔ اجاره‌ای/انتساب غیرواقعی)', 'جزوه – اخلاق: اجارهٔ علمی و انتساب غیرواقعی', null);
+  R('paper', 'P-M6', 'اخلاق و ارسال', 'minor', 'تعارض منافع و حامیان مالی/تقدیر ذکر شده است', PS + ' – ۱۱) تقدیر و تشکر', null);
+
+  function recency(c) {
+    const e = c.refs.entries.filter(x => x.year); if (e.length < 3) return na('تعداد منابع دارای سال کافی نیست.');
+    const lim = Y.nowYear() - 3, r = e.filter(x => x.year >= lim).length, p = Math.round(100 * r / e.length);
+    return p >= 40 ? pass(p + '٪ از ' + lim + ' به بعد') : p >= 25 ? warn(p + '٪ از ' + lim + ' به بعد') : fail(p + '٪ از ' + lim + ' به بعد');
+  }
+
+  /* ===== PROPOSAL ===== */
+  const PRS = 'جزوه «نحوهٔ نگارش پیشنهاده (پروپوزال)»';
+  R('proposal', 'PR-T-1', 'عنوان', 'critical', 'عنوان فارسی ثبت شده است', PRS + ' – عنوان تحقیق', null, c => has(c, 'title_fa') || c.titleFa ? pass() : missing());
+  R('proposal', 'PR-T-2', 'عنوان', 'major', 'عنوان جملهٔ خبری، نه خیلی کوتاه و نه خیلی طولانی (۱ تا ۲ سطر)', PRS + ' – عنوان تحقیق', 'عنوان را بین ۶ تا ۲۵ کلمه بنویسید.', c => {
+    const n = wc(c.titleFa || ''); if (!n) return na();
+    return n >= 6 && n <= 25 ? pass(n + ' کلمه') : n >= 4 && n <= 32 ? warn(n + ' کلمه') : fail(n + ' کلمه');
+  });
+  R('proposal', 'PR-T-3', 'عنوان', 'minor', 'عنوان فارسی فاقد کلمات اختصاری است', PRS + ' – عنوان تحقیق', 'اختصارها (مثل QoS) را در عنوان فارسی باز کنید.', c => {
+    if (!c.titleFa) return na(); const m = c.titleFa.match(/\b[A-Z]{2,}\b/g);
+    return m ? warn('اختصار: ' + unique(m).join('، ')) : pass();
+  });
+  R('proposal', 'PR-T-4', 'عنوان', 'minor', 'عنوان انگلیسی وجود دارد', 'فرم طرح تحقیق پایان‌نامه', null, c => c.titleEn || /A[n]?\s+[A-Za-z]{3,}/.test(c.text) && has(c, 'title_en') ? pass() : warn('عنوان انگلیسی دیده نشد.'));
+  R('proposal', 'PR-KW-1', 'کلیدواژه', 'major', 'کلیدواژه‌های فارسی/انگلیسی (۳ تا ۷ مورد)', 'فرم طرح تحقیق – کلمات کلیدی', null, c => {
+    const n = c.keywords.length; if (!n) return fail('کلیدواژه‌ای دیده نشد.'); return n >= 3 && n <= 7 ? pass(n + ' مورد') : warn(n + ' مورد');
+  });
+  R('proposal', 'PR-TY-1', 'نوع تحقیق', 'major', 'نوع تحقیق (بنیادی/نظری/کاربردی/عملی) مشخص است', 'جزوه «مقدمات پژوهش» – تقسیم‌بندی از نظر هدف', 'یکی از انواع را صریحاً انتخاب کنید.', c => /(بنیادی|نظری|کاربردی|عملی|توسعه‌?ای)/.test(normFa(c.text)) ? pass() : fail('نوع تحقیق ذکر نشده است.'));
+  R('proposal', 'PR-Q-1', 'پرسش', 'critical', 'پرسش اصلی/سؤالات تحقیق وجود دارد', PRS + ' – سؤالات تحقیق', null, c => c.questions.length ? pass(c.questions.length + ' پرسش') : fail('پرسش تحقیق دیده نشد.'));
+  R('proposal', 'PR-Q-2', 'پرسش', 'major', 'پرسش‌ها با «چه/چرا/چگونه» آغاز می‌شوند و در راستای اهداف‌اند', PRS + ' – سؤالات تحقیق', null, c => {
+    if (!c.questions.length) return na(); const ok = c.questions.filter(q => /^(چه|چرا|چگونه|آیا|کدام|تا چه)/.test(normFa(q).trim()) || /[؟?]\s*$/.test(q));
+    return ok.length === c.questions.length ? pass() : warn((c.questions.length - ok.length) + ' پرسش با قالب توصیه‌شده نمی‌خواند.');
+  });
+  R('proposal', 'PR-P-1', 'بیان مسئله', 'critical', 'وجود بیان مسئله', PRS + ' – بیان مسئله', null, c => has(c, 'problem') ? pass() : missing());
+  R('proposal', 'PR-P-2', 'بیان مسئله', 'major', 'طول بیان مسئله: یک تا حداکثر دو صفحه', PRS + ' – بیان مسئله', 'بیان مسئله را ≈ ۲۰۰ تا ۷۰۰ کلمه بنویسید.', c => {
+    if (!has(c, 'problem')) return na(); const n = S(c, 'problem').wc;
+    return n >= 200 && n <= 700 ? pass(n + ' کلمه') : (n >= 120 && n < 200) || (n > 700 && n <= 900) ? warn(n + ' کلمه') : fail(n + ' کلمه');
+  });
+  R('proposal', 'PR-P-3', 'بیان مسئله', 'major', 'معرفی موضوع، چالش پیش‌رو و چارچوب راهکار پیشنهادی', PRS + ' – بیان مسئله', null, c => {
+    if (!has(c, 'problem')) return na(); const t = S(c, 'problem').text;
+    const a = /(اهمیت|رایانش|امروزه|گسترش|موضوع)/.test(t), b = /(چالش|مشکل|مسئله|مساله|نقص|محدودیت)/.test(t), d = /(راهکار|رویکرد|روش پیشنهادی|چارچوب|پیشنهاد می)/.test(t);
+    const miss = [!b && 'چالش', !d && 'چارچوب راهکار'].filter(Boolean);
+    return miss.length ? (miss.length === 1 ? warn('کم است: ' + miss[0]) : fail('کم است: ' + miss.join('، '))) : pass();
+  });
+  R('proposal', 'PR-I-1', 'اهمیت و ضرورت', 'critical', 'وجود اهمیت و ضرورت انجام تحقیق', PRS + ' – اهمیت و ضرورت', null, c => has(c, 'importance') || /اهمیت و ضرورت/.test(normFa(c.text)) ? pass() : missing());
+  R('proposal', 'PR-I-2', 'اهمیت و ضرورت', 'major', 'پاسخ به «اهمیت چیست؟ چه فوایدی دارد؟» و اشاره به خلأ/اختلاف نظر', PRS + ' – اهمیت و ضرورت', null, c => {
+    const t = has(c, 'importance') ? S(c, 'importance').text : (c.text.match(/اهمیت و ضرورت[\s\S]{0,1500}/) || [''])[0];
+    if (!t) return na(); const a = /(اهمیت|ضرورت)/.test(t), f = /(فایده|فواید|مزیت|کاربرد|بهبود|کاهش|افزایش)/.test(t), g = /(خلأ|خلا|شکاف|اختلاف|نیاز)/.test(t);
+    const miss = [!f && 'فواید', !g && 'خلأ/نیاز'].filter(Boolean);
+    return !a ? fail('محتوای اهمیت/ضرورت دیده نشد.') : miss.length ? warn('کم است: ' + miss.join('، ')) : pass();
+  });
+  R('proposal', 'PR-L-1', 'سوابق', 'critical', 'وجود مرور ادبیات و سوابق', PRS + ' – مرور ادبیات', null, c => has(c, 'literature') ? pass() : missing());
+  R('proposal', 'PR-L-2', 'سوابق', 'major', 'مرور ۱۰ تا ۱۵ مقالهٔ مرتبط', PRS + ' – مرور ادبیات', 'معمولاً ۱۰ تا ۱۵ کار مرتبط را مرور و فهرست کنید.', c => {
+    const n = c.refs.entries.length; if (!n) return fail('فهرست منابع دیده نشد.');
+    return n >= 10 && n <= 15 ? pass(n + ' منبع') : (n >= 8 && n < 10) || (n > 15 && n <= 25) ? warn(n + ' منبع') : fail(n + ' منبع');
+  });
+  R('proposal', 'PR-L-3', 'سوابق', 'major', 'حداقل ۴۰٪ منابع مربوط به سه سال اخیر', PRS + ' – مرور ادبیات', null, c => recency(c));
+  R('proposal', 'PR-H-1', 'فرضیه', 'major', 'فرضیه‌ها وجود دارند (جملهٔ خبری)', PRS + ' – فرضیه‌ها', null, c => c.hypotheses.length ? pass(c.hypotheses.length + ' فرضیه') : fail('فرضیه‌ای دیده نشد.'));
+  R('proposal', 'PR-H-2', 'فرضیه', 'major', 'فرضیه خبری است، نه پرسشی؛ و با «فرض» اشتباه گرفته نشده', PRS + ' – فرضیه‌ها', null, c => {
+    if (!c.hypotheses.length) return na(); const bad = c.hypotheses.filter(h => /[؟?]\s*$/.test(h) || /^فرض(?!یه)/.test(normFa(h).trim()));
+    return bad.length ? fail(bad.length + ' مورد پرسشی یا با «فرض» شروع شده.') : pass();
+  });
+  R('proposal', 'PR-O-1', 'اهداف', 'critical', 'اهداف تحقیق قید شده‌اند', PRS + ' – اهداف', null, c => c.objectives.length ? pass(c.objectives.length + ' هدف') : fail('هدفی دیده نشد.'));
+  R('proposal', 'PR-O-2', 'اهداف', 'major', 'اهداف اولویت‌بندی شده (اصلی، فرعی، آرمانی)', PRS + ' – اهداف', null, c => c.objectives.length >= 2 ? pass() : c.objectives.length ? warn('فقط یک هدف؛ هدف اصلی و فرعی را تفکیک کنید.') : na());
+  R('proposal', 'PR-O-3', 'اهداف', 'major', 'در صورت هدف کاربردی، نام بهره‌وران ذکر شده است', PRS + ' – اهداف', null, c => {
+    const applied = /کاربردی/.test(normFa(c.text)); if (!applied) return na('هدف کاربردی ذکر نشده.');
+    return c.beneficiaries ? pass() : fail('بهره‌وران (سازمان/صنعت/ذینفعان) نام برده نشده‌اند.');
+  });
+  R('proposal', 'PR-N-1', 'نوآوری', 'critical', 'جنبهٔ جدید بودن و نوآوری بیان شده', PRS + ' – جنبهٔ نوآوری', null, c => has(c, 'innovation') ? pass() : missing());
+  R('proposal', 'PR-N-2', 'نوآوری', 'major', 'تأکید بر وجه تمایز نسبت به کارهای پیشین', PRS + ' – جنبهٔ نوآوری', null, c => {
+    if (!has(c, 'innovation')) return na(); return /(نسبت به|متفاوت|برخلاف|تمایز|در مقایسه|نوآوری اصلی|تاکنون|پیشین)/.test(S(c, 'innovation').text) ? pass() : warn('وجه تمایز با کارهای پیشین صریح نیست.');
+  });
+  R('proposal', 'PR-M-1', 'روش', 'critical', 'روش تحقیق بیان شده (مراحل و ابزار)', PRS + ' – روش تحقیق', null, c => has(c, 'method') ? pass() : missing());
+  R('proposal', 'PR-M-2', 'روش', 'major', 'متغیرهای مستقل و وابسته مشخص است', PRS + ' – ب) متغیرها', 'متغیرهای ورودی (مستقل) و خروجی (وابسته) را فهرست کنید.', c => {
+    const t = normFa(c.text); const a = /مستقل/.test(t), b = /وابسته/.test(t);
+    return a && b ? pass() : a || b ? warn('فقط یکی از «مستقل/وابسته» آمده است.') : fail('متغیرها مشخص نشده‌اند.');
+  });
+  R('proposal', 'PR-M-3', 'روش', 'major', 'روش و ابزار گردآوری داده (کتابخانه‌ای/میدانی…)', PRS + ' – ج) روش و ابزار گردآوری', null, c => /(کتابخانه|میدانی|پرسشنامه|مصاحبه|مشاهده|آزمون|فیش|مجموعه ?داده|دیتاست|شبیه)/.test(normFa(c.text)) && (has(c, 'datacoll') || has(c, 'tools')) ? pass() : fail('روش/ابزار گردآوری مشخص نیست.'));
+  R('proposal', 'PR-M-4', 'روش', 'minor', 'جامعهٔ آماری/نمونه یا بستر شبیه‌سازی معرفی شده', PRS + ' – د) جامعهٔ آماری', null, c => has(c, 'population') || /(جامعه آماری|حجم نمونه|بستر|محیط شبیه|شبیه ?ساز)/.test(normFa(c.text)) ? pass() : warn('جامعه/نمونه یا بستر اجرای آزمایش‌ها معرفی نشده.'));
+  R('proposal', 'PR-M-5', 'روش', 'major', 'روش و ابزار تجزیه‌وتحلیل (SPSS، MATLAB، CloudSim، …)', PRS + ' – ه) تجزیه و تحلیل', null, c => has(c, 'analysis') || /(SPSS|MATLAB|Python|R\b|CloudSim|NS-?3|TensorFlow|PyTorch|آمار|تحلیل داده)/i.test(c.text) ? pass() : fail('روش/ابزار تحلیل مشخص نیست.'));
+  R('proposal', 'PR-LAB-1', 'منابع اجرا', 'minor', 'نیاز به امکانات آزمایشگاهی (بلی/خیر) مشخص شده', PRS + ' – استفاده از امکانات آزمایشگاهی', null, c => has(c, 'lab') || /امکانات آزمایشگاهی/.test(normFa(c.text)) ? pass() : warn('وضعیت امکانات آزمایشگاهی ذکر نشده.'));
+  R('proposal', 'PR-TM-1', 'زمان‌بندی', 'major', 'زمان‌بندی انجام تحقیق ارائه شده', PRS + ' – زمان‌بندی', null, c => has(c, 'timeline') || /(زمان ?بندی|تاریخ شروع|مدت زمان)/.test(normFa(c.text)) ? pass() : fail('زمان‌بندی دیده نشد.'));
+  R('proposal', 'PR-TM-2', 'زمان‌بندی', 'major', 'مدت انجام پایان‌نامه ۶ تا ۱۲ ماه', PRS + ' – زمان‌بندی (حداقل ۶ و حداکثر ۱۲ ماه)', null, c => {
+    const m = toLatinDigits(normFa(c.text)).match(/مدت(?: زمان)?(?: انجام)?(?: تحقیق| پایان ?نامه| پروژه)?\s*[:：]?\s*(\d{1,2})\s*ماه/); if (!m) return na('مدت صریح یافت نشد (در تأیید دستی بررسی کنید).');
+    const n = +m[1]; return n >= 6 && n <= 12 ? pass(n + ' ماه') : fail(n + ' ماه');
+  });
+  R('proposal', 'PR-R-1', 'منابع', 'critical', 'فهرست منابع وجود دارد', PRS + ' – فهرست منابع', null, c => c.refs.entries.length ? pass(c.refs.entries.length + ' منبع') : missing());
+  R('proposal', 'PR-R-2', 'منابع', 'major', 'منابع به ترتیب ارجاع و مطابق ارجاعات متن', PRS + ' – فهرست منابع', null, c => {
+    const e = c.refs.entries; if (!e.length) return na(); if (!c.refs.numbered) return warn('منابع شماره‌دار نیستند.');
+    const nums = e.map(x => x.n); const seq = nums.every((n, i) => n === i + 1);
+    const dangling = [...c.cited].filter(n => !nums.includes(n));
+    if (dangling.length) return fail('ارجاع بدون منبع: ' + dangling.slice(0, 6).map(n => '[' + n + ']').join(' '));
+    if (!c.cited.size) return warn('ارجاع درون‌متنی [n] دیده نشد.');
+    return seq ? pass() : warn('شماره‌گذاری منابع پیوسته نیست.');
+  });
+  R('proposal', 'PR-PLACE-1', 'ساختار', 'critical', 'هیچ جای‌خالی تکمیل‌نشده (【…】) نمانده', 'صداقت علمی', null, c => c.placeholders ? fail(c.placeholders + ' جای‌خالی باقی است.') : pass());
+  [
+    ['PR-X1', 'major', 'عنوان با سوابق علمی/اجرایی، آیندهٔ علمی و علایق دانشجو و رشتهٔ تحصیلی متناسب و قابل انجام است', PRS + ' – عنوان'],
+    ['PR-X2', 'critical', 'استعلام تکراری‌نبودن موضوع (پژوهشیار/ایرانداک) انجام شده', 'جزوه – مراحل ثبت پیشنهاده: گام ۳'],
+    ['PR-X3', 'major', 'موافقت استاد راهنما و مشاور اخذ شده است', 'جزوه – مراحل ثبت پیشنهاده: گام ۱'],
+    ['PR-X4', 'major', 'بند «جنبهٔ نوآوری» توسط استاد راهنما تنظیم و امضا شده و قابل اثبات است', PRS + ' – جنبهٔ نوآوری'],
+    ['PR-X5', 'minor', 'مراحل انجام کار در قالب فلوچارت نمایش داده شده', PRS + ' – روش تحقیق'],
+    ['PR-X6', 'major', 'هر پژوهش پیشین در یک پاراگراف ۲–۳ سطری (مزایا/معایب/نوآوری) شرح داده شده', PRS + ' – مرور ادبیات'],
+    ['PR-X7', 'minor', 'کارهای پیشین از کنفرانس‌ها و مجلات معتبر انتخاب شده‌اند', PRS + ' – مرور ادبیات'],
+    ['PR-X8', 'major', 'جدول زمان‌بندی تکمیل شده و بین ۶ تا ۱۲ ماه است', PRS + ' – زمان‌بندی'],
+    ['PR-X9', 'minor', 'منابع با قالب استاندارد (اندنوت یا Cite در Google Scholar) تهیه شده‌اند', PRS + ' – فهرست منابع'],
+    ['PR-X10', 'minor', 'هدف‌ها در راستای پرسش‌ها و فرضیه‌ها تنظیم شده‌اند', PRS + ' – اهداف'],
+  ].forEach(x => R('proposal', x[0], 'تأیید دستی', x[1], x[2], x[3], null));
+
+  /* ===== THESIS ===== */
+  const THS = 'جزوه «ساختار پایان‌نامه» + «آیین نگارش پایان‌نامه»';
+  const hasSec = (id, t, sev, group, sec, note) => R('thesis', 'TH-S-' + id, group, sev, t, THS + ' – ' + (sec || ''), note || null, c => has(c, id) ? pass() : missing());
+  R('thesis', 'TH-S-cover', 'صفحات اولیه', 'major', 'صفحهٔ عنوان فارسی (نگارنده، راهنما، مشاور، نیم‌سال)', THS + ' – بخش اول', null, c => /(پایان ?نامه برای دریافت|استاد راهنما)/.test(normFa(c.lines.slice(0, 40).join(' '))) && /(نگارنده|نگارش|دانشجو)/.test(normFa(c.lines.slice(0, 60).join(' '))) ? pass() : fail('صفحهٔ عنوان مطابق الگو دیده نشد.'));
+  hasSec('bismillah', 'صفحهٔ «بسم الله الرحمن الرحیم»', 'minor', 'صفحات اولیه', 'بخش اول');
+  hasSec('ethics', 'منشور اخلاق پژوهش', 'major', 'صفحات اولیه', 'بخش اول');
+  hasSec('originality', 'فرم/تعهدنامهٔ اصالت پایان‌نامه', 'critical', 'صفحات اولیه', 'بخش اول');
+  hasSec('dedication', 'تقدیم‌نامه (حداکثر یک صفحه)', 'minor', 'صفحات اولیه', 'بخش اول');
+  hasSec('ack', 'سپاسگزاری (حداکثر یک صفحه)', 'minor', 'صفحات اولیه', 'بخش اول');
+  hasSec('toc', 'فهرست مطالب', 'critical', 'صفحات اولیه', 'بخش اول');
+  R('thesis', 'TH-S-lists', 'صفحات اولیه', 'minor', 'فهرست جدول‌ها/نمودارها/شکل‌ها (در صورت وجود)', THS + ' – بخش اول', null, c => {
+    const hasTab = c.meta && c.meta.tables > 0 || /(جدول)\s*\(?[\d۰-۹]/.test(c.text);
+    const hasFig = /(شکل|نمودار)\s*\(?[\d۰-۹]/.test(c.text);
+    const miss = [hasTab && !has(c, 'tables_list') && 'فهرست جدول‌ها', hasFig && !has(c, 'figs_list') && 'فهرست شکل/نمودارها'].filter(Boolean);
+    return miss.length ? warn('جا افتاده: ' + miss.join('، ')) : pass();
+  });
+  R('thesis', 'TH-A-1', 'چکیده', 'critical', 'چکیدهٔ فارسی وجود دارد', THS + ' – بخش دوم: چکیده', null, c => has(c, 'abstract_fa') ? pass() : missing());
+  R('thesis', 'TH-A-2', 'چکیده', 'major', 'چکیده حداکثر ۲۵۰ کلمه و در یک صفحه', THS + ' – بخش دوم: چکیده', null, c => {
+    if (!has(c, 'abstract_fa')) return na(); const kw = c.sections.keywords_fa ? c.sections.keywords_fa.wc : 0; const n = S(c, 'abstract_fa').wc - kw - 1;
+    return n <= 250 ? pass(n + ' کلمه') : n <= 290 ? warn(n + ' کلمه') : fail(n + ' کلمه');
+  });
+  R('thesis', 'TH-A-3', 'چکیده', 'major', 'کلیدواژه‌ها در چکیدهٔ فارسی و انگلیسی (الزامی)', THS + ' – بخش دوم: چکیده', null, c => {
+    const a = has(c, 'keywords_fa') || /کلمات کلیدی|کلیدواژه/.test(normFa(c.text)), b = has(c, 'keywords_en') || /key ?words/i.test(c.text);
+    return a && b ? pass() : a || b ? fail(a ? 'کلیدواژهٔ انگلیسی دیده نشد.' : 'کلیدواژهٔ فارسی دیده نشد.') : fail('کلیدواژه دیده نشد.');
+  });
+  R('thesis', 'TH-C-1', 'فصل‌ها', 'critical', 'ساختار فصل‌ها (حداقل ۵ فصل با ترتیب منطقی)', THS + ' – بخش سوم: فصول', 'فصل‌ها: کلیات، مرور ادبیات/پیشینه، روش، تحلیل/ارزیابی، نتیجه‌گیری و پیشنهادات.', c => {
+    const chs = Object.keys(c.sections).filter(k => /^ch\d+$/.test(k)).sort((a, b) => +a.slice(2) - +b.slice(2));
+    if (chs.length < 5) return fail(chs.length + ' فصل شناسایی شد (حداقل ۵ لازم است).');
+    const titles = chs.map(k => normFa(c.sections[k].head + ' ' + (c.sections[k].text.split('\n').find(x => x.trim()) || '')));
+    const roles = { 'کلیات': /(کلیات|مقدمه)/, 'ادبیات/پیشینه': /(ادبیات|پیشینه|مروری)/, 'روش': /روش/, 'تحلیل/ارزیابی': /(تجزیه|تحلیل|ارزیابی|یافته|نتایج)/, 'نتیجه‌گیری': /نتیجه/ };
+    const miss = Object.keys(roles).filter(r => !titles.some(t => roles[r].test(t)));
+    return miss.length ? warn(chs.length + ' فصل؛ عنوان فصل برای این موارد دیده نشد: ' + miss.join('، ')) : pass(chs.length + ' فصل');
+  });
+  R('thesis', 'TH-C-2', 'فصل‌ها', 'major', 'فصل اول شامل مقدمه، بیان مسئله، اهمیت، اهداف و فرضیه‌هاست', THS + ' – فصل اول', null, c => {
+    const t = normFa((S(c, 'ch1') || { text: '' }).text); if (!t) return na();
+    const need = { 'مقدمه': /مقدمه/, 'بیان مسئله': /بیان مس[ئأا]له/, 'اهمیت/ضرورت': /(اهمیت|ضرورت)/, 'اهداف': /اهداف/, 'فرضیه': /فرضیه/ };
+    const miss = Object.keys(need).filter(k => !need[k].test(t)); return miss.length ? warn('در فصل اول دیده نشد: ' + miss.join('، ')) : pass();
+  });
+  R('thesis', 'TH-C-3', 'فصل‌ها', 'major', 'فصل آخر شامل نتیجه‌گیری و پیشنهادات است', THS + ' – فصل پنجم', null, c => {
+    const chs = Object.keys(c.sections).filter(k => /^ch\d+$/.test(k)); const last = chs[chs.length - 1]; const t = normFa((c.sections[last] || { text: '' }).text + ' ' + ((c.sections[last] || {}).head || ''));
+    const concl = /(نتیجه)/.test(t) || has(c, 'conclusion'); const sug = /پیشنهاد/.test(t);
+    return !last ? na() : concl && sug ? pass() : fail('در فصل آخر دیده نشد: ' + [!concl && 'نتیجه‌گیری', !sug && 'پیشنهادات'].filter(Boolean).join('، '));
+  });
+  R('thesis', 'TH-R-1', 'منابع', 'critical', 'فهرست منابع (فارسی و غیرفارسی)', THS + ' – بخش چهارم', null, c => has(c, 'references') || has(c, 'ref_fa') || has(c, 'ref_en') ? pass() : missing());
+  R('thesis', 'TH-R-2', 'منابع', 'minor', 'تفکیک فهرست منابع فارسی و غیرفارسی', THS + ' – بخش چهارم', null, c => has(c, 'ref_fa') && has(c, 'ref_en') ? pass() : warn('فهرست‌ها تفکیک نشده‌اند (اگر همهٔ منابع غیرفارسی‌اند مشکلی نیست).'));
+  R('thesis', 'TH-R-3', 'منابع', 'major', 'تطابق ارجاعات درون‌متنی با فهرست منابع', THS + ' – منابع', null, c => {
+    const e = c.refs.entries; if (!e.length) return na('منبعی تفکیک نشد.'); if (!c.refs.numbered) return warn('شماره‌دار نیست؛ بررسی خودکار ممکن نیست.');
+    const have = new Set(e.map(x => x.n)); const dangling = [...c.cited].filter(n => !have.has(n));
+    if (!c.cited.size) return warn('ارجاع [n] در متن دیده نشد.'); return dangling.length ? fail('ارجاع بدون منبع: ' + dangling.slice(0, 8).map(n => '[' + n + ']').join(' ')) : pass();
+  });
+  hasSec('abstract_en', 'چکیدهٔ انگلیسی', 'major', 'بخش پایانی', 'بخش چهارم');
+  R('thesis', 'TH-E-1', 'بخش پایانی', 'minor', 'روی جلد انگلیسی', THS + ' – بخش چهارم', null, c => /(Islamic Azad University|Thesis Advisor|M\.?\s?sc)/i.test(c.text) ? pass() : warn('طرح روی جلد انگلیسی دیده نشد.'));
+  // docx-layout rules
+  const mt = (v, ref, tol) => v != null && Math.abs(v - ref) <= tol;
+  R('thesis', 'TH-F-1', 'قالب‌بندی', 'major', 'کاغذ A4 (۲۱×۲۹٫۷)', THS + ' – آیین نگارش', null, c => !c.meta ? na('فایل docx لازم است.') : !c.meta.pageW ? na() : mt(c.meta.pageW, 11906, 60) && mt(c.meta.pageH, 16838, 60) ? pass() : fail(`اندازهٔ صفحه ${c.meta.pageW}×${c.meta.pageH} twip`));
+  R('thesis', 'TH-F-2', 'قالب‌بندی', 'major', 'حاشیه‌ها: راست ۳، چپ ۲، بالا و پایین ۳ سانتی‌متر', THS + ' – آیین نگارش', null, c => {
+    if (!c.meta || c.meta.mTop == null) return na('فایل docx لازم است.'); const m = c.meta; const ok = mt(m.mRight, 1701, 60) && mt(m.mLeft, 1134, 60) && mt(m.mTop, 1701, 60) && mt(m.mBottom, 1701, 60);
+    const cm = v => (v / 567).toFixed(1); return ok ? pass() : fail(`راست ${cm(m.mRight)} · چپ ${cm(m.mLeft)} · بالا ${cm(m.mTop)} · پایین ${cm(m.mBottom)} سانتی‌متر`);
+  });
+  R('thesis', 'TH-F-3', 'قالب‌بندی', 'major', 'قلم متن لوتوس ۱۴ (عناوین تیتر ۱۴)', THS + ' – آیین نگارش', null, c => {
+    if (!c.meta) return na('فایل docx لازم است.'); const f = c.meta.fonts; const names = Object.keys(f).join(' ');
+    const lotus = /lotus/i.test(names), titr = /titr/i.test(names), s = c.meta.sizes; const top = Object.keys(s).sort((a, b) => s[b] - s[a])[0];
+    if (!lotus) return fail('قلم B Lotus در سند دیده نشد (قلم‌های موجود: ' + (names || 'نامشخص') + ')');
+    return top === '28' ? (titr ? pass() : warn('اندازه ۱۴ است ولی قلم B Titr برای عناوین دیده نشد.')) : warn('اندازهٔ غالب قلم ' + (top ? top / 2 : '?') + ' است (باید ۱۴).');
+  });
+  R('thesis', 'TH-F-4', 'قالب‌بندی', 'minor', 'استفاده از سبک‌های Heading برای ساخت فهرست مطالب', THS + ' – فهرست مطالب (انطباق با عین عناوین)', null, c => !c.meta ? na('فایل docx لازم است.') : c.meta.headingStyles >= 8 ? pass() : warn('تعداد سرتیتر استایل‌دار کم است (' + c.meta.headingStyles + ').'));
+  // text rules
+  R('thesis', 'TH-T-1', 'نگارش', 'minor', 'استفاده نشدن از «...» به جای «غیره»', THS + ' – آیین نگارش', null, c => {
+    const body = c.lines.filter(l => !tocLike(l)).join('\n'); const n = (body.match(/(\.{3}|…)/g) || []).length;
+    return n ? warn(n + ' مورد «...»؛ به جای آن «و غیره» بنویسید.') : pass();
+  });
+  R('thesis', 'TH-T-2', 'نگارش', 'minor', 'ممیز اعشاری با «/» (نه نقطه) در متن فارسی', THS + ' – آیین نگارش', null, c => {
+    const n = (c.text.match(/[۰-۹]\.[۰-۹]/g) || []).length; return n ? warn(n + ' مورد با نقطه (مثلاً ۲٫۵ ← ۲/۵).') : pass();
+  });
+  R('thesis', 'TH-T-3', 'نگارش', 'minor', 'علامت درصد سمت راست عدد (٪۴۴)', THS + ' – آیین نگارش', null, c => {
+    const n = c.lines.filter(l => faRatio(l) > 0.6).reduce((a, l) => a + (l.match(/[\d۰-۹]\s*[٪%]/g) || []).length, 0); return n ? warn(n + ' مورد عدد-سپس-درصد در متن فارسی.') : pass();
+  });
+  R('thesis', 'TH-T-4', 'نگارش', 'minor', 'نیم‌فاصله در عبارات دوبخشی (می‌شود، کتاب‌ها)', THS + ' – آیین نگارش', null, c => {
+    const t = normFa(c.text); const n = (t.match(/(^|\s)ن?می\s+[آ-ی]{2,}/g) || []).length + (t.match(/[آ-ی]{2,}\s+ها(ی)?(\s|[.،:؛])/g) || []).length;
+    return n > 5 ? warn(n + ' مورد احتمالی فاصلهٔ معمولی به جای نیم‌فاصله.') : n ? warn(n + ' مورد احتمالی.') : pass();
+  });
+  R('thesis', 'TH-T-5', 'نگارش', 'minor', 'اعداد میان متن فارسی با فونت/ارقام فارسی', THS + ' – آیین نگارش', null, c => {
+    let n = 0; c.lines.forEach(l => { if (faRatio(l) > 0.7 && !tocLike(l)) { const t = l.replace(/\[[\d,\s–-]+\]/g, '').replace(/[A-Za-z][\w\-.]*\d*/g, ''); n += (t.match(/(?<![A-Za-z۰-۹])\d+/g) || []).length; } });
+    return n > 10 ? warn(n + ' عدد لاتین در متن فارسی؛ در صورت لزوم به ارقام فارسی تبدیل کنید.') : pass(n ? n + ' مورد' : '');
+  });
+  R('thesis', 'TH-T-6', 'نگارش', 'minor', 'نام محققان بدون لقب (آقا، خانم، مهندس، دکتر)', THS + ' – آیین نگارش', null, c => {
+    const chs = Object.keys(c.sections).filter(k => /^ch\d+$/.test(k)).map(k => c.sections[k].text).join('\n'); const n = (normFa(chs).match(/(آقای|خانم|مهندس|دکتر|جناب)\s+[آ-ی]/g) || []).length;
+    return n ? warn(n + ' مورد لقب پیش از نام در متن فصول.') : pass();
+  });
+  R('thesis', 'TH-PLACE-1', 'ساختار', 'critical', 'هیچ جای‌خالی تکمیل‌نشده (【…】) نمانده', 'صداقت علمی', null, c => c.placeholders ? fail(c.placeholders + ' جای‌خالی باقی است.') : pass());
+  [
+    ['TH-X1', 'major', 'شماره‌گذاری صفحات: حروف ابجد برای صفحات اولیه؛ از چکیده با ۱ و اعداد عربی ادامه', THS + ' – شماره‌گذاری'],
+    ['TH-X2', 'minor', 'صفحات اصلی ساده، بدون سرفصل و حاشیه تایپ شده است', THS + ' – آیین نگارش'],
+    ['TH-X3', 'major', 'طول سطر ۱۶ سانتی‌متر، فاصلهٔ سطرها یک سانتی‌متر', THS + ' – آیین نگارش'],
+    ['TH-X4', 'minor', 'صفحهٔ اول هر فصل از سطر پنجم شروع می‌شود', THS + ' – آیین نگارش'],
+    ['TH-X5', 'minor', 'شماره‌گذاری بخش‌ها «فصل-بخش-زیربخش» (عدد سمت راست = فصل)', THS + ' – آیین نگارش'],
+    ['TH-X6', 'minor', 'شمارهٔ جدول/شکل/نمودار/رابطه به‌صورت «فصل-ترتیب»', THS + ' – آیین نگارش'],
+    ['TH-X7', 'minor', 'جدول‌ها و رابطه‌ها در Word تایپ شده‌اند (نه تصویر/کپی)', THS + ' – آیین نگارش'],
+    ['TH-X8', 'minor', 'بین جدول/تصویر/رابطه و نوشتهٔ پیرو یک سطر خالی است', THS + ' – آیین نگارش'],
+    ['TH-X9', 'minor', 'معادل فارسی واژه‌های انگلیسی در متن و اصل لاتین در پاورقی آمده', THS + ' – آیین نگارش'],
+    ['TH-X10', 'minor', 'واحدهای فیزیکی به فارسی و بخش‌های شکل (الف)، (ب) از راست به چپ', THS + ' – آیین نگارش'],
+    ['TH-X11', 'major', 'تأییدیهٔ هیئت داوران و امضاها تکمیل شده‌اند', THS + ' – صفحات اولیه'],
+    ['TH-X12', 'minor', 'متن گزارش از دو طرف هم‌تراز (justify) است', THS + ' – آیین نگارش'],
+  ].forEach(x => R('thesis', x[0], 'تأیید دستی', x[1], x[2], x[3], null));
+
+  /* ===== Ethics checklist (shared; slide: «رعایت اخلاق در تحقیق») ===== */
+  const ETHICS = [
+    ['E-1', 'major', 'صلاحیت تخصصی: موضوع در حیطهٔ تخصص من/تیم است'], ['E-2', 'minor', 'انتخاب موضوع پژوهش: موضوع مفید و بی‌ضرر است'],
+    ['E-3', 'critical', 'صداقت: هیچ داده‌ای جعل یا تحریف نشده'], ['E-4', 'minor', 'بی‌طرفی: نتایج بر اساس شواهد، نه ذهنیت، گزارش شده‌اند'],
+    ['E-5', 'major', 'امانت‌داری: از داده/ابزار/منابع دیگران درست و با ذکر مأخذ استفاده شده'], ['E-6', 'minor', 'شهامت و پایبندی به جست‌وجوی حقیقت'],
+    ['E-7', 'minor', 'پایبندی به زمان: برنامهٔ زمانی رعایت می‌شود'], ['E-8', 'minor', 'مرکز/دانشگاه محل انجام پژوهش اعلام شده'],
+    ['E-9', 'major', 'حفظ حریم خصوصی شرکت‌کنندگان و داده‌ها'], ['E-10', 'major', 'انتشار هم‌پوشان (انتشار مکرر یک نتیجه) انجام نشده'],
+    ['E-11', 'major', 'رازداری اطلاعات محرمانه رعایت شده'], ['E-12', 'critical', 'سرقت ادبی (متن/ایده/تصویر) وجود ندارد'],
+    ['E-13', 'major', 'اجارهٔ علمی (خرید/واگذاری نگارش) انجام نشده'], ['E-14', 'major', 'تعارض منافع افشا شده'],
+    ['E-15', 'minor', 'سپاسگزاری از همهٔ مشارکت‌کنندگان انجام شده'], ['E-16', 'major', 'انتساب غیرواقعی نویسنده یا سهم وجود ندارد'],
+    ['E-17', 'major', 'ارسال موازی به چند نشریه/کنفرانس انجام نشده'], ['E-18', 'major', 'ارسال مجدد اثر منتشرشده انجام نشده'],
+  ].map(x => ({ doc: 'ethics', id: x[0], group: 'اخلاق پژوهش', sev: x[1], title: x[2], src: 'جزوه «مقدمات پژوهش» – رعایت اخلاق در تحقیق', fix: null, auto: null }));
+
+  /* ---------- context builder & audit ---------- */
+  function buildContext(docType, text, opts) {
+    opts = opts || {};
+    const t = String(text || '');
+    const ps = parse(docType, t, opts);
+    const c = { doc: docType, text: t, lines: ps.lines, sections: ps.sections, order: ps.order, title: ps.title, meta: opts.meta || null, heads: ps.heads };
+    // references
+    let refText = '';
+    ['references', 'ref_fa', 'ref_en'].forEach(id => { if (ps.sections[id]) refText += (refText ? '\n' : '') + ps.sections[id].text; });
+    c.refs = parseRefs(refText);
+    const bodyOnly = refText ? t.replace(refText, '') : t;
+    c.cited = bodyCitations(bodyOnly); c.authorYear = authorYearCites(bodyOnly);
+    // keywords
+    let kwSrc = '';
+    ['keywords', 'keywords_fa', 'keywords_en'].forEach(id => { if (ps.sections[id]) { const first = ps.sections[id].text.split('\n')[0]; kwSrc += (kwSrc ? ',' : '') + first.replace(/^[^:：\-–—]*[:：\-–—]/, ''); } });
+    c.keywords = splitKeywords(kwSrc).filter(x => x.length < 60);
+    // proposal-specific extractions
+    if (docType === 'proposal') {
+      const grab = id => ps.sections[id] ? ps.sections[id].text.split('\n').slice(1).join('\n') : '';
+      const tf = ps.sections.title_fa; c.titleFa = tf ? (tf.text.split('\n')[0].replace(/^[^:：]*[:：]/, '').trim() || tf.text.split('\n')[1] || '').trim() : '';
+      const te = ps.sections.title_en; c.titleEn = te ? (te.text.split('\n')[0].replace(/^[^:：]*[:：]/, '').trim() || '') : '';
+      const qsrc = (grab('questions') + '\n' + (ps.sections.mainq ? ps.sections.mainq.text : '')).replace(/^.*پرسش اصلی.*?[:：]/m, '');
+      c.questions = Y.bullets(qsrc).filter(x => wc(x) >= 3 && !/^\(?(?:هر|سوالات|سؤالات)/.test(x));
+      c.hypotheses = Y.bullets(ps.sections.hypotheses ? ps.sections.hypotheses.text.replace(/^[^\n:]*[:：]/, '') : '').filter(x => wc(x) >= 4 && !/^\(?هر فرضیه/.test(normFa(x)));
+      c.objectives = Y.bullets(ps.sections.objectives ? ps.sections.objectives.text.replace(/^[^\n:]*[:：]/, '') : '').filter(x => wc(x) >= 2);
+      c.beneficiaries = ps.sections.beneficiaries ? wc(ps.sections.beneficiaries.text.replace(/^[^\n:]*[:：]/, '')) > 1 : false;
+    }
+    c.placeholders = (t.match(/【[^】]*】/g) || []).length;
+    return c;
+  }
+
+  const W = { critical: 3, major: 2, minor: 1 };
+  function audit(docType, text, opts) {
+    opts = opts || {}; const manual = opts.manual || {};
+    const c = buildContext(docType, text, opts);
+    const rules = RULES.filter(r => r.doc === docType).concat(opts.ethics === false ? [] : ETHICS);
+    const items = [];
+    for (const r of rules) {
+      let res;
+      if (r.auto) { try { res = r.auto(c) || na(); } catch (e) { res = P('na', 'خطای ارزیابی: ' + e.message); } }
+      else { const a = manual[r.id]; res = a === 'yes' ? P('pass', 'تأیید دستی') : a === 'no' ? P('fail', 'رد دستی') : a === 'part' ? P('warn', 'تأیید ناقص') : a === 'na' ? P('na', 'مرتبط نیست') : P('pending', 'نیازمند تأیید شما'); }
+      items.push({ id: r.id, group: r.group, sev: r.sev, title: r.title, src: r.src, fix: r.fix, status: res.s, msg: res.m || '', manual: !r.auto });
+    }
+    let got = 0, tot = 0; const cnt = { pass: 0, warn: 0, fail: 0, pending: 0, na: 0 }; const groups = {};
+    items.forEach(it => {
+      cnt[it.status]++;
+      const g = groups[it.group] || (groups[it.group] = { got: 0, tot: 0, fail: 0, warn: 0, pending: 0, pass: 0 });
+      g[it.status === 'na' ? 'pass' : it.status] += it.status === 'na' ? 0 : 1;
+      if (it.status === 'pending' || it.status === 'na') return;
+      const w = W[it.sev]; tot += w; g.tot += w;
+      const v = it.status === 'pass' ? 1 : it.status === 'warn' ? 0.5 : 0; got += w * v; g.got += w * v;
+    });
+    const score = tot ? Math.round(100 * got / tot) : 0;
+    const critFail = items.filter(i => i.sev === 'critical' && i.status === 'fail').length;
+    let verdict = score >= 90 ? 'آمادهٔ ارسال/ثبت' : score >= 75 ? 'نیازمند اصلاحات جزئی' : score >= 55 ? 'نیازمند بازنگری جدی' : 'ناقص';
+    if (critFail && score >= 55) verdict = 'نیازمند بازنگری جدی (موارد حیاتی رفع نشده)';
+    return { doc: docType, score, verdict, critFail, counts: cnt, items, groups,
+      stats: { words: wc(text), refs: c.refs.entries.length, cited: c.cited.size, keywords: c.keywords.length, sections: Object.keys(c.sections), placeholders: c.placeholders },
+      ctx: c };
+  }
+  function unique(a) { return Array.from(new Set(a)); }
+
+  Y.audit = audit; Y.parse = parse; Y.RULES = RULES.concat(ETHICS); Y.ETHICS = ETHICS; Y.parseRefs = parseRefs; Y.DEFS = DEFS;
+})(YRS);
+
+/* ===== Document generators: proposal / paper / thesis =====
+ * Principle: the tool STRUCTURES what the researcher provides according to the professor's rules.
+ * It never invents results, citations or data — missing parts become visible 【placeholders】
+ * which the audit then flags as critical until filled in.
+ */
+(function (Y) {
+  'use strict';
+  const { toFaDigits, normFa, bullets, splitKeywords, wc } = Y;
+  const RLM = '‏';
+  const fa = n => toFaDigits(n);
+  const lab = (...p) => p.map(fa).join(RLM + '-' + RLM);
+  const ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم'];
+  const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  const LBL = {
+    purpose: { basic: 'بنیادی', theoretical: 'نظری', applied: 'کاربردی', practical: 'عملی' },
+    data: { quantitative: 'کمّی', qualitative: 'کیفی', mixed: 'ترکیبی (کمّی و کیفی)' },
+    approach: { experimental: 'آزمایشی (تجربی)', survey: 'پیمایشی', correlational: 'همبستگی', causal: 'علّی', descriptive: 'توصیفی' },
+    reasoning: { inductive: 'استقرایی', deductive: 'قیاسی' },
+  };
+  const ph = t => `【تکمیل شود: ${t}】`;
+  const T = (v, hint) => (v && String(v).trim()) ? String(v).trim() : ph(hint);
+
+  function defaultTasks() {
+    return [
+      ['جمع‌آوری مقالات مرتبط با موضوع تحقیق', 1], ['مطالعه و ارزیابی کارهای انجام‌شده', 2], ['یادگیری نرم‌افزارهای شبیه‌سازی/پیاده‌سازی مورد نیاز', 1],
+      ['ارائهٔ راهکار پیشنهادی', 1], ['پیاده‌سازی/شبیه‌سازی راهکار پیشنهادی', 2], ['ارزیابی کارایی رویکرد پیشنهادی و مقایسه با روش‌های موجود', 1],
+      ['نوشتن مقالهٔ حاصل از انجام تحقیق', 1], ['نوشتن پایان‌نامه', 2],
+    ].map(x => x[0] + ' | ' + x[1]).join('\n');
+  }
+  function defaults() {
+    const jy = Y.jalaliYear();
+    return {
+      first: '', last: '', studentId: '', field: 'مهندسی کامپیوتر', orient: '', level: 'کارشناسی ارشد', faculty: 'فنی و مهندسی', dept: 'مهندسی کامپیوتر',
+      branch: 'واحد علوم و تحقیقات', univ: 'دانشگاه آزاد اسلامی', entryYear: '', phone: '', email: '', affiliationEn: 'Islamic Azad University, Science and Research Branch',
+      advisor: '', advisorField: '', advisorRank: '', advisorStatus: 'تمام وقت', consultant: '',
+      titleFa: '', titleEn: '', kwFa: '', kwEn: '',
+      purposeType: 'applied', dataType: 'quantitative', approach: 'experimental', reasoning: 'deductive', units: 6,
+      problem: '', importance: '', gap: '', objectives: '', questions: '', hypotheses: '', indep: '', dep: '',
+      steps: '', dataCollection: '', tools: '', population: '', analysisTools: '', beneficiaries: '', innovation: '',
+      related: '', references: '', labNeeded: 'no', labTable: '',
+      startMonth: 8, startYear: jy, tasks: defaultTasks(),
+      results: '', limitations: '', future: '', conclusion: '',
+      season: 'پاییز', year: jy, chapterVariant: 'standard', paperLang: 'fa',
+    };
+  }
+
+  /* ---------- suggestion helpers (editable by the user) ---------- */
+  function suggestTitles(o) {
+    const art = (o.artifact || '').trim(), prob = (o.problem || '').trim(), app = (o.approach || '').trim();
+    const fa = art && prob ? `ارائهٔ ${art} برای ${prob}${app ? ' مبتنی بر ' + app : ''}` : '';
+    const en = o.artifactEn && o.problemEn ? `A${/^[aeiou]/i.test(o.artifactEn) ? 'n' : ''} ${o.approachEn ? o.approachEn + '-based ' : ''}${o.artifactEn} for ${o.problemEn}` : '';
+    return { fa, en };
+  }
+  const VERBS = { 'کاهش': 'کاهش داد', 'افزایش': 'افزایش داد', 'بهبود': 'بهبود بخشید', 'ارتقا': 'ارتقا داد', 'ارتقای': 'ارتقا داد', 'تشخیص': 'تشخیص داد', 'شناسایی': 'شناسایی کرد', 'طراحی': 'طراحی کرد', 'ارزیابی': 'ارزیابی کرد', 'مقایسه': 'مقایسه کرد' };
+  function suggestQuestions(objectives) {
+    return bullets(objectives).map(o => {
+      const t = normFa(o).replace(/‌/g, ' ');
+      let m = t.match(/^(کاهش|افزایش|بهبود|ارتقای?|تشخیص|شناسایی|طراحی|ارزیابی|مقایسه)\s+(.+)$/);
+      if (m) return `چگونه می‌توان ${m[2]} را ${VERBS[m[1]]}؟`;
+      m = t.match(/^(متعادل ?سازی|بهینه ?سازی|پیش ?بینی)\s+(.+)$/);
+      if (m) return `چگونه می‌توان ${m[2]} را ${m[1].replace(/ ?سازی/, '').replace('پیش بینی', 'پیش‌بینی')}${/سازی/.test(m[1]) ? ' کرد' : ' کرد'}؟`.replace('متعادل کرد', 'متعادل کرد').replace(/ ?کرد کرد/, ' کرد');
+      return `چگونه می‌توان به «${o}» دست یافت؟`;
+    });
+  }
+  function suggestHypotheses(dep, approach) {
+    const a = (approach || 'روش پیشنهادی').trim();
+    return bullets(dep).map(d => `${a} در مقایسه با روش‌های موجود، «${d}» را به‌طور معناداری بهبود می‌دهد.`);
+  }
+
+  /* ---------- shared parsers ---------- */
+  function numberRefs(txt) {
+    const L = Y.lines(txt).map(x => x.trim()).filter(Boolean);
+    return L.map((l, i) => /^\[\s*\d+\s*\]/.test(l) ? l : `[${i + 1}] ${l.replace(/^\d+\s*[.)\-]\s*/, '')}`);
+  }
+  function parseTasks(txt) {
+    return Y.lines(txt).map(l => l.trim()).filter(Boolean).map(l => {
+      const m = l.split('|'); const name = (m[0] || '').trim(); const mo = Math.max(1, parseInt(Y.toLatinDigits(m[1] || '1'), 10) || 1); return { name, months: mo };
+    });
+  }
+  function timelineRows(P) {
+    const tasks = parseTasks(P.tasks); let at = 0; const total = tasks.reduce((a, t) => a + t.months, 0); const N = Math.min(12, Math.max(total, 6));
+    const head = ['ردیف', 'شرح فعالیت', 'زمان کل (ماه)'].concat(Array.from({ length: N }, (_, i) => fa(i + 1)));
+    const rows = [head];
+    tasks.forEach((t, i) => { const r = [fa(i + 1), t.name, fa(t.months)]; for (let m = 0; m < N; m++) r.push(m >= at && m < at + t.months ? '●' : ''); at += t.months; rows.push(r); });
+    return { rows, total, N, tasks };
+  }
+  function monthSpan(P) {
+    const { total } = timelineRows(P); const s = (+P.startMonth || 1) - 1, y = +P.startYear || Y.jalaliYear();
+    const e = s + Math.max(1, total) - 1; return { start: `${MONTHS[s % 12]} ${fa(y)}`, end: `${MONTHS[e % 12]} ${fa(y + Math.floor(e / 12))}`, total };
+  }
+  const fullName = P => `${P.first || ''} ${P.last || ''}`.trim();
+  const mainObj = P => bullets(P.objectives)[0] || '';
+  const methodSentence = P => `این پژوهش از نظر هدف ${LBL.purpose[P.purposeType] || ''}، از نظر ماهیت داده‌ها ${LBL.data[P.dataType] || ''}، از نظر رویکرد گردآوری اطلاعات ${LBL.approach[P.approach] || ''} و از نظر منطق استدلال ${LBL.reasoning[P.reasoning] || ''} است.`;
+  const paras = txt => Y.lines(txt).map(x => x.trim()).filter(Boolean);
+  const kvTable = (pairs, cols) => { const rows = []; for (let i = 0; i < pairs.length; i += cols) { const r = []; for (let j = 0; j < cols; j++) { const p = pairs[i + j] || ['', '']; r.push(p[0] + ': ' + p[1]); } rows.push(r); } return { t: 'table', rows }; };
+  const v = (x, h) => (x && String(x).trim()) ? String(x).trim() : ph(h);
+
+  /* =========================== PROPOSAL =========================== */
+  function genProposal(P) {
+    const b = []; const push = (...x) => b.push(...x);
+    push({ t: 'center', text: P.univ, b: true }, { t: 'center', text: P.branch }, { t: 'center', text: 'فرم طرح تحقیق پایان‌نامه ' + P.level, b: true, size: 28 });
+    push({ t: 'center', text: 'توجه: این فرم با مساعدت و هدایت استاد راهنما تکمیل شود.', size: 20 });
+    push({ t: 'field', label: 'عنوان تحقیق به زبان فارسی:', value: v(P.titleFa, 'عنوان فارسی') });
+    push({ t: 'field', label: 'عنوان تحقیق به زبان انگلیسی:', value: v(P.titleEn, 'English title') });
+    push({ t: 'h1', text: '۱- اطلاعات مربوط به دانشجو' });
+    push(kvTable([['نام و نام خانوادگی', v(fullName(P), 'نام دانشجو')], ['شمارهٔ دانشجویی', v(P.studentId, 'شمارهٔ دانشجویی')], ['رشتهٔ تحصیلی', P.field], ['گرایش', v(P.orient, 'گرایش')], ['مقطع', P.level], ['گروه/دانشکده', P.faculty], ['سال ورود', v(P.entryYear, 'سال ورود')], ['تلفن همراه', v(P.phone, 'تلفن')], ['پست الکترونیک', v(P.email, 'ایمیل')], ['کد ملی', '………']], 2));
+    push({ t: 'h1', text: '۲- اطلاعات مربوط به استاد راهنما' });
+    push(kvTable([['نام و نام خانوادگی', v(P.advisor, 'نام استاد راهنما')], ['رشتهٔ تخصصی اصلی', v(P.advisorField, 'تخصص')], ['مرتبهٔ علمی', v(P.advisorRank, 'مرتبه')], ['نحوهٔ همکاری', P.advisorStatus]], 2));
+    push({ t: 'h1', text: '۳- اطلاعات مربوط به استاد مشاور' });
+    push(kvTable([['نام و نام خانوادگی', v(P.consultant, 'نام استاد مشاور (در صورت وجود)')]], 1));
+    push({ t: 'field', label: 'کلمات کلیدی فارسی:', value: v(P.kwFa, 'کلیدواژه‌های فارسی (۳ تا ۷)') });
+    push({ t: 'field', label: 'Keywords:', value: v(P.kwEn, 'English keywords') });
+    push({ t: 'h1', text: '۴- اطلاعات مربوط به پایان‌نامه' });
+    push({ t: 'field', label: 'الف: عنوان پایان‌نامه:', value: v(P.titleFa, 'عنوان') });
+    push({ t: 'field', label: 'ب: نوع کار تحقیقاتی:', value: LBL.purpose[P.purposeType] });
+    push({ t: 'field', label: 'پ: تعداد واحد پایان‌نامه:', value: fa(P.units || 6) + ' واحد' });
+    const qs = bullets(P.questions);
+    push({ t: 'field', label: 'ت: پرسش اصلی تحقیق (مسئلهٔ تحقیق):', value: '' });
+    if (qs.length) qs.forEach(q => push({ t: 'li', text: q })); else push({ t: 'todo', text: ph('پرسش‌های تحقیق؛ با «چه/چرا/چگونه» آغاز شود') });
+    push({ t: 'h1', text: '۵- بیان مسئله' });
+    push({ t: 'p', text: v(P.problem, 'بیان مسئله (۱ تا ۲ صفحه): معرفی موضوع و انگیزه، چالش پیش‌رو، چارچوب راهکار پیشنهادی') });
+    push({ t: 'h2', text: 'اهمیت و ضرورت پژوهش' });
+    push({ t: 'p', text: v(P.importance, 'اهمیت و ضرورت: اختلاف نظرها و خلأهای پژوهشی، فواید نظری و عملی') });
+    push({ t: 'h1', text: '۶- سوابق مربوط (مرور ادبیات)' });
+    const rel = paras(P.related); if (rel.length) rel.forEach(x => push({ t: 'p', text: x })); else push({ t: 'todo', text: ph('۱۰ تا ۱۵ مقالهٔ مرتبط (حداقل ۴۰٪ از سه سال اخیر) هر کدام در یک پاراگراف ۲–۳ سطری، با ارجاع [n]') });
+    if (P.gap) push({ t: 'p', text: P.gap });
+    push({ t: 'h1', text: '۷- فرضیه‌ها' });
+    const hs = bullets(P.hypotheses); if (hs.length) hs.forEach((x, i) => push({ t: 'p', text: `${fa(i + 1)}) ${x}` })); else push({ t: 'todo', text: ph('هر فرضیه یک جملهٔ خبری') });
+    push({ t: 'h1', text: '۸- اهداف تحقیق' });
+    const os = bullets(P.objectives); if (os.length) os.forEach((x, i) => push({ t: 'li', text: (i === 0 ? '(هدف اصلی) ' : '(هدف فرعی) ') + x })); else push({ t: 'todo', text: ph('اهداف اصلی، فرعی و کاربردی به ترتیب اولویت') });
+    push({ t: 'h1', text: '۹- بهره‌وران (در صورت داشتن هدف کاربردی)' });
+    push({ t: 'p', text: v(P.beneficiaries, 'نام بهره‌وران: سازمان‌ها، صنایع، گروه‌های ذینفع') });
+    push({ t: 'h1', text: '۱۰- جنبهٔ نوآوری و جدید بودن تحقیق' });
+    push({ t: 'p', text: v(P.innovation, 'نوآوری: تمایز نسبت به کارهای پیشین (توسط استاد راهنما تنظیم و امضا شود)') });
+    push({ t: 'p', text: 'امضای استاد راهنما: ………………' });
+    push({ t: 'h1', text: '۱۱- روش تحقیق' });
+    push({ t: 'h2', text: 'الف: نوع روش و شرح مراحل کار' });
+    push({ t: 'p', text: methodSentence(P) });
+    const st = bullets(P.steps); if (st.length) st.forEach((x, i) => push({ t: 'p', text: `مرحلهٔ ${fa(i + 1)}: ${x}` })); else push({ t: 'todo', text: ph('مراحل انجام کار (و فلوچارت مراحل)') });
+    push({ t: 'h2', text: 'ب: روش گردآوری اطلاعات' }); push({ t: 'p', text: v(P.dataCollection, 'کتابخانه‌ای / میدانی / ...') });
+    push({ t: 'h2', text: 'پ: ابزار گردآوری اطلاعات' }); push({ t: 'p', text: v(P.tools, 'پرسشنامه، آزمون، پایگاه داده، ...') });
+    push({ t: 'h2', text: 'ت: جامعهٔ آماری، روش نمونه‌گیری و حجم نمونه / بستر اجرا و شبیه‌سازی' }); push({ t: 'p', text: v(P.population, 'جامعه/نمونه یا محیط آزمایش') });
+    push({ t: 'h2', text: 'ث: روش‌ها و ابزار تجزیه و تحلیل داده‌ها' }); push({ t: 'p', text: v(P.analysisTools, 'SPSS، MATLAB، CloudSim، ...') });
+    push({ t: 'h2', text: 'ج: متغیرهای مورد بررسی' });
+    const iv = bullets(P.indep), dv = bullets(P.dep);
+    push({ t: 'table', header: true, rows: [['متغیرهای مستقل (ورودی)', 'متغیرهای وابسته (خروجی)']].concat(Array.from({ length: Math.max(iv.length, dv.length, 1) }, (_, i) => [iv[i] || (i === 0 ? ph('متغیر مستقل') : ''), dv[i] || (i === 0 ? ph('متغیر وابسته') : '')])) });
+    push({ t: 'h1', text: '۱۲- استفاده از امکانات آزمایشگاهی واحد' });
+    push({ t: 'p', text: P.labNeeded === 'yes' ? 'بلی. ' + v(P.labTable, 'نوع آزمایشگاه، تجهیزات، مواد و مقدار موردنیاز') : 'خیر؛ تحقیق نیازی به امکانات آزمایشگاهی واحد ندارد.' });
+    const ms = monthSpan(P); const tl = timelineRows(P);
+    push({ t: 'h1', text: '۱۳- زمان‌بندی انجام تحقیق' });
+    push({ t: 'p', text: `الف- تاریخ شروع: ${ms.start}      ب- مدت زمان انجام تحقیق: ${fa(ms.total)} ماه      ج- تاریخ اتمام: ${ms.end}` });
+    const widths = [450, 3300, 800].concat(Array(tl.N).fill(Math.floor((9071 - 4550) / tl.N)));
+    push({ t: 'table', header: true, rows: tl.rows, widths });
+    if (ms.total < 6 || ms.total > 12) push({ t: 'todo', text: ph(`مدت ${fa(ms.total)} ماه است؛ حداقل ۶ و حداکثر ۱۲ ماه مجاز است`) });
+    push({ t: 'h1', text: '۱۴- فهرست منابع و مآخذ' });
+    const refs = numberRefs(P.references); if (refs.length) refs.forEach(r => push({ t: 'ltr', text: r })); else push({ t: 'todo', text: ph('منابع به ترتیب ارجاع با قالب استاندارد (اندنوت / Cite در Google Scholar)') });
+    return { profile: 'form', title: 'پروپوزال — ' + (P.titleFa || ''), author: fullName(P), sections: [{ blocks: b, footer: true }] };
+  }
+
+  /* =========================== PAPER =========================== */
+  const EN = {
+    abstract: 'Abstract', keywords: 'Keywords', intro: 'Introduction', related: 'Related Work', method: 'Methodology', results: 'Results and Evaluation', concl: 'Conclusion and Future Work',
+    ack: 'Acknowledgements', refs: 'References', app: 'Appendices', authors: 'Author Information',
+  };
+  const FA = { abstract: 'چکیده', keywords: 'کلمات کلیدی', intro: 'مقدمه', related: 'مروری بر پیشینهٔ پژوهش', method: 'روش‌شناسی', results: 'نتایج و ارزیابی', concl: 'نتیجه‌گیری و کارهای آینده', ack: 'تقدیر و تشکر', refs: 'منابع', app: 'ضمائم', authors: 'اطلاعات نویسندگان' };
+  function firstSentences(s, n) { const m = String(s || '').replace(/\s+/g, ' ').match(/[^.!؟?]+[.!؟?]?/g) || []; return m.slice(0, n).join(' ').trim(); }
+
+  function genPaper(P) {
+    const en = P.paperLang === 'en'; const H = en ? EN : FA; const b = []; const push = (...x) => b.push(...x);
+    const mk = en ? (t => ({ t: 'ltr', text: t })) : (t => ({ t: 'p', text: t }));
+    const todo = en ? (h => `【TODO: ${h}】`) : ph;
+    const val = (x, h) => (x && String(x).trim()) ? String(x).trim() : todo(h);
+    const title = en ? P.titleEn : P.titleFa;
+    const sec = (n, name) => ({ t: 'h1', text: `${en ? n : fa(n)}. ${name}`, dir: en ? 'ltr' : 'rtl' });
+    push({ t: 'title', text: val(title, en ? 'paper title (concise, includes keywords)' : 'عنوان مقاله (مختصر و جذاب، شامل کلیدواژه)') });
+    push({ t: 'center', text: val(fullName(P), en ? 'author name' : 'نام نویسنده') });
+    push({ t: 'center', text: en ? P.affiliationEn : `${P.univ}، ${P.branch}، گروه ${P.dept}` });
+    push({ t: 'center', text: val(P.email, en ? 'email' : 'ایمیل تماس') });
+    // abstract (assembled from the researcher's own fields)
+    const objs = bullets(P.objectives), main = objs[0];
+    const abs = en
+      ? [main ? `This paper aims to ${main.replace(/^[A-Z]/, c => c.toLowerCase())}.` : todo('purpose of the study'), P.steps ? `The proposed approach: ${firstSentences(bullets(P.steps).join('. '), 2)}` : todo('method summary'), P.results ? firstSentences(P.results, 3) : todo('main quantitative results'), P.importance ? firstSentences(P.importance, 1) : todo('significance / practical value')]
+      : [main ? `هدف این پژوهش ${main} است.` : todo('هدف پژوهش'), P.steps ? `روش پیشنهادی: ${firstSentences(bullets(P.steps).join('. '), 2)}` : todo('خلاصهٔ روش'), P.results ? firstSentences(P.results, 3) : todo('نتایج اصلی (عددی)'), P.importance ? firstSentences(P.importance, 1) : todo('اهمیت و کاربرد')];
+    push({ t: 'h3', text: H.abstract, dir: en ? 'ltr' : 'rtl' }, mk(abs.join(' ')));
+    push({ t: 'field', label: H.keywords + ':', value: val(en ? P.kwEn : P.kwFa, en ? '3–7 keywords' : '۳ تا ۷ کلیدواژه') });
+    // sections list for "paper organization"
+    const names = [H.related, H.method, H.results, H.concl];
+    const orgFa = `ادامهٔ مقاله به این شکل سازمان‌دهی شده است: در بخش ${fa(2)} کارهای مرتبط مرور و شکاف پژوهشی تحلیل می‌شود؛ بخش ${fa(3)} روش‌شناسی را شرح می‌دهد؛ بخش ${fa(4)} نتایج و ارزیابی را ارائه می‌کند؛ و بخش ${fa(5)} نتیجه‌گیری و کارهای آینده را در بر دارد.`;
+    const orgEn = 'The rest of this paper is organized as follows. Section 2 reviews related work and analyzes the research gap; Section 3 describes the methodology; Section 4 presents the results and evaluation; and Section 5 concludes the paper and outlines future work.';
+    // 1 intro
+    push(sec(1, H.intro));
+    push(mk(val(P.importance, en ? 'background and importance of the topic' : 'پیش‌زمینه و اهمیت موضوع')));
+    push(mk(val(P.problem, en ? 'problem statement' : 'بیان مسئله')));
+    if (objs.length) push(mk((en ? 'The objectives of this study are: ' : 'اهداف این پژوهش عبارت‌اند از: ') + objs.join(en ? '; ' : '؛ ') + (en ? '.' : '.'))); else push(mk(todo(en ? 'objectives' : 'اهداف')));
+    const qs = bullets(P.questions); push(mk(qs.length ? (en ? 'Research questions: ' : 'پرسش‌های پژوهش: ') + qs.join(en ? ' ' : ' ') : todo(en ? 'research questions' : 'پرسش‌های پژوهش')));
+    if (P.innovation) push(mk((en ? 'Contributions: ' : 'نوآوری و سهم پژوهش: ') + P.innovation));
+    push(mk(en ? orgEn : orgFa));
+    // 2 related
+    push(sec(2, H.related));
+    const rel = paras(P.related); if (rel.length) rel.forEach(x => push(mk(x))); else push(mk(todo(en ? 'review 10–15 related works, each in a short paragraph with citation [n]' : 'مرور ۱۰ تا ۱۵ کار مرتبط با ارجاع [n]')));
+    push(mk(val(P.gap, en ? 'gap analysis: limitations of previous work that this paper addresses' : 'تحلیل شکاف: محدودیت کارهای قبلی که این پژوهش آن را پر می‌کند')));
+    // 3 method
+    push(sec(3, H.method));
+    push(mk((en ? 'Research design: ' : 'طراحی پژوهش: ') + (en ? `${LBL.purpose[P.purposeType]} / ${LBL.data[P.dataType]} / ${LBL.approach[P.approach]}` : methodSentence(P))));
+    const st = bullets(P.steps); if (st.length) st.forEach((x, i) => push(mk(`${en ? 'Step ' : 'مرحلهٔ '}${en ? i + 1 : fa(i + 1)}: ${x}`))); else push(mk(todo(en ? 'method steps' : 'مراحل روش')));
+    push(mk((en ? 'Data collection: ' : 'گردآوری داده: ') + val(P.dataCollection, en ? 'data sources / tools' : 'منبع و ابزار داده')));
+    push(mk((en ? 'Experimental setup: ' : 'بستر آزمایش: ') + val(P.population, en ? 'sample / simulation environment' : 'نمونه یا محیط شبیه‌سازی')));
+    push(mk((en ? 'Data analysis: ' : 'تحلیل داده: ') + val(P.analysisTools, en ? 'metrics, statistical tests, tools' : 'معیارها، آزمون‌ها و ابزار')));
+    // 4 results
+    push(sec(4, H.results));
+    const dep = bullets(P.dep);
+    push({ t: 'caption', text: en ? 'Table 1. Comparison of the proposed method with baselines' : 'جدول ۱. مقایسهٔ روش پیشنهادی با روش‌های پایه' });
+    push({ t: 'table', header: true, rows: [[en ? 'Metric' : 'معیار', en ? 'Proposed' : 'روش پیشنهادی', en ? 'Baseline 1' : 'مبنا ۱', en ? 'Baseline 2' : 'مبنا ۲']].concat((dep.length ? dep : ['—']).map(d => [d, '【…】', '【…】', '【…】'])) });
+    push(mk(val(P.results, en ? 'interpret Table 1 and figures; compare with previous work' : 'تفسیر جدول ۱ و نمودارها و مقایسه با کارهای پیشین')));
+    push(mk((en ? 'Limitations: ' : 'محدودیت‌ها: ') + val(P.limitations, en ? 'limitations of this study' : 'محدودیت‌های پژوهش')));
+    // 5 conclusion
+    push(sec(5, H.concl));
+    push(mk(val(P.conclusion, en ? 'brief summary of key findings and practical importance (no repeated details)' : 'خلاصهٔ کوتاه مهم‌ترین نتایج و کاربرد عملی (بدون تکرار جزئیات)')));
+    push(mk((en ? 'Future work: ' : 'کارهای آینده: ') + val(P.future, en ? 'future research directions' : 'پیشنهاد برای تحقیقات آینده')));
+    push({ t: 'h3', text: H.ack, dir: en ? 'ltr' : 'rtl' }, mk(en ? 'The authors thank … (optional).' : 'از ... (اختیاری) تشکر می‌شود.'));
+    push({ t: 'h3', text: H.refs, dir: en ? 'ltr' : 'rtl' });
+    const refs = numberRefs(P.references); if (refs.length) refs.forEach(r => push({ t: 'ltr', text: r })); else push(mk(todo(en ? 'reference list in the journal’s style (IEEE/APA/…)' : 'فهرست منابع به قالب مجلهٔ هدف')));
+    push({ t: 'h3', text: H.authors, dir: en ? 'ltr' : 'rtl' }, mk(`${val(fullName(P), en ? 'name' : 'نام')} — ${en ? P.affiliationEn : P.univ + '، ' + P.branch} — ${val(P.email, 'email')}`));
+    return { profile: en ? 'paperEn' : 'paperFa', title: title || 'paper', author: fullName(P), sections: [{ blocks: b, footer: true }] };
+  }
+
+  /* =========================== THESIS =========================== */
+  const CHARTER = [
+    'با یاری از خداوند سبحان و اعتقاد به اینکه عالم محضر خداست و همواره ناظر بر اعمال انسان و به منظور پاسداشت مقام بلند دانش و پژوهش و نظر به اهمیت جایگاه دانشگاه در اعتلای فرهنگ و تمدن بشری، ما دانشجویان و اعضاء هیئت علمی واحدهای دانشگاه آزاد اسلامی متعهد می‌گردیم اصول زیر را در انجام فعالیت‌های پژوهشی مد نظر قرار داده و از آن تخطی نکنیم:',
+    '۱- اصل حقیقت‌جویی: تلاش در راستای پی‌جویی حقیقت و وفاداری به آن و دوری از هرگونه پنهان‌سازی حقیقت.',
+    '۲- اصل رعایت حقوق: التزام به رعایت کامل حقوق پژوهشگران و پژوهیدگان (انسان، حیوان و نبات) و سایر صاحبان حق.',
+    '۳- اصل مالکیت مادی و معنوی: تعهد به رعایت کامل حقوق مادی و معنوی دانشگاه و کلیه همکاران پژوهش.',
+    '۴- اصل منافع ملی: تعهد به رعایت مصالح ملی و در نظر داشتن پیشبرد و توسعهٔ کشور در کلیهٔ مراحل پژوهش.',
+    '۵- اصل رعایت انصاف و امانت: تعهد به اجتناب از هرگونه جانب‌داری غیرعلمی و حفاظت از اموال، تجهیزات و منابع در اختیار.',
+    '۶- اصل رازداری: تعهد به صیانت از اسرار و اطلاعات محرمانهٔ افراد، سازمان‌ها و کشور و کلیهٔ افراد و ستادهای مرتبط با تحقیق.',
+    '۷- اصل احترام: تعهد به رعایت حریم‌ها و حرمت‌ها در انجام تحقیقات و رعایت جانب نقد و خودداری از هرگونه حرمت‌شکنی.',
+    '۸- اصل ترویج: تعهد به رواج دانش و اشاعهٔ نتایج تحقیقات و انتقال آن به همکاران علمی و دانشجویان به غیر از مواردی که منع قانونی دارد.',
+    '۹- اصل برائت: التزام به برائت‌جویی از هرگونه رفتار غیرحرفه‌ای و اعلام موضع نسبت به کسانی که حوزهٔ علم و پژوهش را به شائبه‌های غیرعلمی می‌آلایند.',
+  ];
+
+  function genThesis(P) {
+    const eng = P.chapterVariant === 'engineering';
+    const name = fullName(P), season = `${P.season} ${fa(P.year)}`;
+    const dr = x => x ? (/^دکتر/.test(x.trim()) ? x.trim() : 'دکتر ' + x.trim()) : ph('نام استاد');
+    // ---- cover (no footer)
+    const cover = [
+      { t: 'center', text: P.univ, b: true, size: 32, before: 200 }, { t: 'center', text: P.branch, b: true }, { t: 'center', text: `دانشکدهٔ ${P.faculty}، گروه ${P.dept}` },
+      { t: 'sp', n: 2 }, { t: 'center', text: `پایان‌نامه برای دریافت درجهٔ ${P.level} در رشتهٔ ${P.field} (M.Sc)`, b: true },
+      ...(P.orient ? [{ t: 'center', text: `گرایش: ${P.orient}`, b: true }] : []),
+      { t: 'sp', n: 2 }, { t: 'center', text: 'عنوان:', b: true }, { t: 'center', text: v(P.titleFa, 'عنوان پایان‌نامه'), b: true, size: 32 },
+      { t: 'sp', n: 2 }, { t: 'center', text: 'استاد راهنما:', b: true }, { t: 'center', text: dr(P.advisor) },
+      { t: 'center', text: 'استاد مشاور:', b: true }, { t: 'center', text: P.consultant ? dr(P.consultant) : ph('نام استاد مشاور (در صورت وجود)') },
+      { t: 'sp', n: 1 }, { t: 'center', text: 'نگارش:', b: true }, { t: 'center', text: v(name, 'نام دانشجو') }, { t: 'sp', n: 2 }, { t: 'center', text: season, b: true },
+    ];
+    // ---- front matter (abjad numbering)
+    const f = [];
+    f.push({ t: 'sp', n: 8 }, { t: 'center', text: 'بسم الله الرحمن الرحیم', b: true, size: 40 }, { t: 'pb' });
+    f.push({ t: 'center', text: 'منشور اخلاق پژوهش', b: true, size: 32 }); CHARTER.forEach(x => f.push({ t: 'p', text: x })); f.push({ t: 'pb' });
+    f.push({ t: 'center', text: `تعهدنامهٔ اصالت رساله یا پایان‌نامه`, b: true, size: 30 });
+    f.push({ t: 'p', text: `اینجانب ${v(name, 'نام دانشجو')} دانش‌آموختهٔ مقطع ${P.level} ناپیوسته در رشتهٔ ${P.field} که در تاریخ ${ph('تاریخ دفاع')} از پایان‌نامهٔ خود تحت عنوان «${v(P.titleFa, 'عنوان')}» با کسب نمره ${ph('نمره')} و درجهٔ ${ph('درجه')} دفاع نموده‌ام بدین‌وسیله متعهد می‌شوم:` });
+    ['۱) این پایان‌نامه حاصل تحقیق و پژوهش انجام‌شده توسط اینجانب بوده و در مواردی که از دستاوردهای علمی و پژوهشی دیگران (اعم از پایان‌نامه، کتاب، مقاله و …) استفاده نموده‌ام، مطابق ضوابط و رویهٔ موجود، نام منبع مورد استفاده و سایر مشخصات آن را در فهرست مربوطه ذکر و درج کرده‌ام.',
+      '۲) این پایان‌نامه قبلاً برای دریافت هیچ مدرک تحصیلی (هم‌سطح، پایین‌تر یا بالاتر) در سایر دانشگاه‌ها و مؤسسات آموزش عالی ارائه نشده است.',
+      '۳) چنانچه بعد از فراغت از تحصیل، قصد استفاده و هرگونه بهره‌برداری اعم از چاپ کتاب، ثبت اختراع و … از این پایان‌نامه داشته باشم، از حوزهٔ معاونت پژوهشی واحد مجوزهای مربوطه را اخذ نمایم.',
+      '۴) چنانچه در هر مقطع زمانی خلاف موارد فوق ثابت شود، عواقب ناشی از آن را می‌پذیرم و واحد دانشگاهی مجاز است با اینجانب مطابق ضوابط و مقررات رفتار نموده و در صورت ابطال مدرک تحصیلی‌ام هیچ‌گونه ادعایی نخواهم داشت.'].forEach(x => f.push({ t: 'p', text: x }));
+    f.push({ t: 'p', text: 'نام و نام خانوادگی: ' + (name || ph('نام')) }, { t: 'p', text: 'تاریخ و امضاء: ………………' }, { t: 'pb' });
+    f.push(...cover.map(x => x), { t: 'pb' }); // Persian title page (د)
+    f.push({ t: 'center', text: 'تأییدیهٔ پایان‌نامه توسط هیئت محترم داوران', b: true, size: 30 }, { t: 'p', text: '(پس از تأیید پایان‌نامه امضاء گردند)' });
+    f.push({ t: 'table', rows: [['نام و نام خانوادگی', 'سمت', 'تاریخ', 'امضا'], [dr(P.advisor), 'استاد راهنما', '', ''], [P.consultant ? dr(P.consultant) : '', 'استاد مشاور', '', ''], ['', 'استاد داور', '', '']], header: true }, { t: 'pb' });
+    f.push({ t: 'center', text: 'سپاس‌گزاری', b: true, size: 30 }, { t: 'p', text: `از اساتید دل‌سوز و محترم؛ جناب آقای ${dr(P.advisor)} به عنوان استاد راهنما${P.consultant ? ' و جناب آقای ' + dr(P.consultant) + ' به عنوان استاد مشاور' : ''} که با صبر و حوصله، از هیچ کمکی در این مسیر از من دریغ ننمودند و زحمت راهنمایی و هدایت این پایان‌نامه را بر عهده گرفتند؛ کمال تشکر و قدردانی را دارم.` }, { t: 'pb' });
+    f.push({ t: 'sp', n: 6 }, { t: 'center', text: 'تقدیم به ' + ph('عزیزانی که می‌خواهید'), b: true, size: 30 }, { t: 'pb' });
+    f.push({ t: 'center', text: 'فهرست مطالب', b: true, size: 30 }, { t: 'toc' }, { t: 'pb' });
+    f.push({ t: 'center', text: 'فهرست جدول‌ها', b: true, size: 30 }, { t: 'p', text: ph('پس از افزودن جدول‌ها: عنوان و شمارهٔ صفحه؛ مثال «جدول (۵-۱): پیکربندی محیط شبیه‌سازی»') }, { t: 'pb' });
+    f.push({ t: 'center', text: 'فهرست نمودارها', b: true, size: 30 }, { t: 'p', text: ph('فهرست نمودارها و شکل‌ها در صفحات مجزا تنظیم می‌شود') });
+    // ---- main (arabic numbering from abstract)
+    const m = [];
+    m.push({ t: 'center', text: 'چکیده', b: true, size: 30 });
+    const objs = bullets(P.objectives);
+    m.push({ t: 'p', text: v(P.conclusion || (objs[0] ? `هدف این پژوهش ${objs[0]} است. ` + ph('خلاصهٔ روش، نتایج و اهمیت (حداکثر ۲۵۰ کلمه در یک صفحه)') : ''), 'چکیده فارسی: هدف، روش، نتایج اصلی، اهمیت (حداکثر ۲۵۰ کلمه)') });
+    m.push({ t: 'field', label: 'کلمات کلیدی:', value: v(P.kwFa, 'کلیدواژه‌های فارسی') }, { t: 'field', label: 'Keywords:', value: v(P.kwEn, 'English keywords') });
+    const chap = (n, title) => m.push({ t: 'chapter', text: `فصل ${ORD[n]}: ${title}` });
+    const sec = (...p) => text => m.push({ t: p.length > 2 ? 'h2' : 'h1', text: `${lab(...p)}${RLM}-${RLM} ${text}` });
+    const rel = paras(P.related); const dep = bullets(P.dep); const st = bullets(P.steps);
+    // chapter 1
+    chap(1, 'کلیات پژوهش');
+    sec(1, 1)('مقدمه'); m.push({ t: 'p', text: v(P.importance, 'مقدمه: معرفی کلی موضوع و اهمیت آن') });
+    sec(1, 2)('بیان مسئله'); m.push({ t: 'p', text: v(P.problem, 'بیان مسئله (۱ تا ۲ صفحه)') });
+    sec(1, 3)('اهمیت و ضرورت پژوهش'); m.push({ t: 'p', text: v(P.importance, 'اهمیت و ضرورت') });
+    sec(1, 4)('اهداف تحقیق'); if (objs.length) objs.forEach(x => m.push({ t: 'li', text: x })); else m.push({ t: 'todo', text: ph('اهداف') });
+    sec(1, 5)('پرسش‌های تحقیق'); const qs = bullets(P.questions); if (qs.length) qs.forEach(x => m.push({ t: 'li', text: x })); else m.push({ t: 'todo', text: ph('پرسش‌ها') });
+    sec(1, 6)('فرضیه‌ها'); const hs = bullets(P.hypotheses); if (hs.length) hs.forEach((x, i) => m.push({ t: 'p', text: `${fa(i + 1)}) ${x}` })); else m.push({ t: 'todo', text: ph('فرضیه‌ها (جملهٔ خبری)') });
+    sec(1, 7)('جنبهٔ نوآوری و جدید بودن تحقیق'); m.push({ t: 'p', text: v(P.innovation, 'نوآوری') });
+    sec(1, 8)('ساختار پایان‌نامه');
+    m.push({ t: 'p', text: eng ? 'در فصل دوم مفاهیم و ادبیات پژوهش، در فصل سوم پیشینهٔ پژوهش، در فصل چهارم روش پیشنهادی، در فصل پنجم ارزیابی روش پیشنهادی و در پایان نتیجه‌گیری و پیشنهادات آتی ارائه می‌شود.' : 'در فصل دوم مروری بر ادبیات و پیشینهٔ تحقیق، در فصل سوم روش اجرای تحقیق، در فصل چهارم تجزیه و تحلیل داده‌ها (یافته‌ها) و در فصل پنجم نتیجه‌گیری و پیشنهادات ارائه می‌شود.' });
+    if (!eng) {
+      chap(2, 'مروری بر ادبیات و پیشینهٔ تحقیق');
+      sec(2, 1)('مبانی نظری'); m.push({ t: 'todo', text: ph('مفاهیم و تعاریف پایه') });
+      sec(2, 2)('پیشینهٔ تحقیق'); if (rel.length) rel.forEach((x, i) => { m.push({ t: 'h2', text: `${lab(2, 2, i + 1)}${RLM}-${RLM} پژوهش ${fa(i + 1)}` }); m.push({ t: 'p', text: x }); }); else m.push({ t: 'todo', text: ph('هر پژوهش پیشین در یک زیربخش با مزایا/معایب') });
+      sec(2, 3)('جمع‌بندی و تحلیل شکاف پژوهشی'); m.push({ t: 'p', text: v(P.gap, 'شکاف پژوهشی') });
+      chap(3, 'روش اجرای تحقیق');
+      sec(3, 1)('نوع تحقیق'); m.push({ t: 'p', text: methodSentence(P) });
+      sec(3, 2)('مراحل انجام کار'); if (st.length) st.forEach((x, i) => m.push({ t: 'p', text: `مرحلهٔ ${fa(i + 1)}: ${x}` })); else m.push({ t: 'todo', text: ph('مراحل (و فلوچارت)') });
+      sec(3, 3)('متغیرهای تحقیق'); m.push({ t: 'p', text: `متغیرهای مستقل: ${bullets(P.indep).join('، ') || ph('متغیرهای مستقل')}` }); m.push({ t: 'p', text: `متغیرهای وابسته: ${dep.join('، ') || ph('متغیرهای وابسته')}` });
+      sec(3, 4)('روش و ابزار گردآوری داده‌ها'); m.push({ t: 'p', text: v(P.dataCollection, 'روش گردآوری') + ' — ' + v(P.tools, 'ابزار') });
+      sec(3, 5)('جامعهٔ آماری، نمونه یا بستر اجرا'); m.push({ t: 'p', text: v(P.population, 'جامعه/نمونه/محیط شبیه‌سازی') });
+      sec(3, 6)('روش‌ها و ابزار تجزیه و تحلیل'); m.push({ t: 'p', text: v(P.analysisTools, 'ابزار تحلیل') });
+      chap(4, 'تجزیه و تحلیل داده‌ها (یافته‌ها)');
+      (dep.length ? dep : [ph('معیار ارزیابی')]).forEach((d, i) => { sec(4, i + 1)(`بررسی ${d}`); m.push({ t: 'caption', text: `جدول ${lab(4, i + 1)}${RLM}:${RLM} نتایج ${d}` }); m.push({ t: 'table', header: true, rows: [['روش', 'مقدار'], ['روش پیشنهادی', '【…】'], ['روش پایه', '【…】']] }); m.push({ t: 'p', text: ph('تفسیر نتایج و مقایسه با تحقیقات پیشین') }); });
+      sec(4, (dep.length || 1) + 1)('جمع‌بندی و آزمون فرضیه‌ها'); m.push({ t: 'p', text: v(P.results, 'خلاصهٔ یافته‌ها و صحت/ناصحت فرضیه‌ها') });
+      chap(5, 'نتیجه‌گیری و پیشنهادات');
+      sec(5, 1)('نتیجه‌گیری'); m.push({ t: 'p', text: v(P.conclusion, 'نتیجه‌گیری کوتاه و بدون تکرار جزئیات') });
+      sec(5, 2)('محدودیت‌های تحقیق'); m.push({ t: 'p', text: v(P.limitations, 'محدودیت‌ها') });
+      sec(5, 3)('پیشنهادات آتی'); m.push({ t: 'p', text: v(P.future, 'پیشنهاد برای پژوهش‌های آینده') });
+    } else {
+      chap(2, 'ادبیات پژوهش'); sec(2, 1)('مفاهیم پایه'); m.push({ t: 'todo', text: ph('مفاهیم و تعاریف (هر مفهوم یک زیربخش)') });
+      chap(3, 'پیشینهٔ پژوهش'); if (rel.length) rel.forEach((x, i) => { sec(3, i + 1)(`پژوهش ${fa(i + 1)}`); m.push({ t: 'p', text: x }); }); else m.push({ t: 'todo', text: ph('هر پژوهش پیشین در یک بخش') });
+      sec(3, rel.length + 1)('جمع‌بندی و تحلیل شکاف'); m.push({ t: 'p', text: v(P.gap, 'شکاف پژوهشی') });
+      chap(4, 'روش پیشنهادی'); sec(4, 1)('ساختار روش پیشنهادی'); m.push({ t: 'p', text: methodSentence(P) });
+      st.forEach((x, i) => { sec(4, i + 2)(`مرحلهٔ ${fa(i + 1)}`); m.push({ t: 'p', text: x }); }); if (!st.length) m.push({ t: 'todo', text: ph('مراحل روش پیشنهادی') });
+      chap(5, 'ارزیابی روش پیشنهادی'); sec(5, 1)('ساختار محیط شبیه‌سازی'); m.push({ t: 'p', text: v(P.population, 'محیط شبیه‌سازی و پارامترها') });
+      m.push({ t: 'caption', text: `جدول ${lab(5, 1)}${RLM}:${RLM} پیکربندی محیط شبیه‌سازی` }); m.push({ t: 'table', header: true, rows: [['مؤلفه', 'مقدار / پیکربندی'], ['ابزار', v(P.analysisTools, 'ابزار')], ['…', '【…】']] });
+      (dep.length ? dep : [ph('معیار')]).forEach((d, i) => { sec(5, i + 2)(`بررسی ${d}`); m.push({ t: 'p', text: ph('نتیجه، نمودار و مقایسه') }); });
+      m.push({ t: 'h1', text: 'نتیجه‌گیری و پیشنهادات آتی' }); m.push({ t: 'h2', text: 'نتیجه‌گیری' }); m.push({ t: 'p', text: v(P.conclusion, 'نتیجه‌گیری') }); m.push({ t: 'h2', text: 'پیشنهادات آتی' }); m.push({ t: 'p', text: v(P.future, 'پیشنهادات') });
+    }
+    // refs
+    const refs = numberRefs(P.references); const faRefs = refs.filter(r => Y.faRatio(r) > .5), enRefs = refs.filter(r => Y.faRatio(r) <= .5);
+    m.push({ t: 'chapter', text: 'منابع و مآخذ' });
+    m.push({ t: 'h1', text: 'فهرست منابع فارسی' }); if (faRefs.length) faRefs.forEach(r => m.push({ t: 'p', text: r })); else m.push({ t: 'p', text: '—' });
+    m.push({ t: 'h1', text: 'فهرست منابع غیرفارسی' }); if (enRefs.length) enRefs.forEach(r => m.push({ t: 'ltr', text: r })); else m.push({ t: 'todo', text: ph('منابع انگلیسی به ترتیب ارجاع') });
+    m.push({ t: 'chapter', text: 'پیوست‌ها' }); m.push({ t: 'p', text: '(در صورت وجود)' });
+    m.push({ t: 'chapter', text: 'Abstract' });
+    m.push({ t: 'ltr', text: v(P.titleEn, 'English abstract') });
+    m.push({ t: 'ltr', text: 'Keywords: ' + v(P.kwEn, 'keywords') });
+    const eCover = [
+      { t: 'center', text: 'Islamic Azad University', b: true, size: 32 }, { t: 'center', text: (P.affiliationEn || '').replace('Islamic Azad University, ', '') }, { t: 'center', text: 'Department of Computer Engineering' },
+      { t: 'sp', n: 2 }, { t: 'center', text: '«M.Sc» Thesis On:', b: true }, { t: 'center', text: 'Subject:', b: true }, { t: 'center', text: v(P.titleEn, 'English title'), b: true },
+      { t: 'sp', n: 2 }, { t: 'center', text: 'Thesis Advisor:', b: true }, { t: 'center', text: P.advisor ? P.advisor + ', Ph.D.' : ph('advisor') }, { t: 'center', text: 'By:', b: true }, { t: 'center', text: v(name, 'name') },
+    ];
+    return { profile: 'thesis', title: 'پایان‌نامه — ' + (P.titleFa || ''), author: name, sections: [
+      { blocks: cover, footer: false }, { blocks: f, footer: true, fmt: 'arabicAbjad', start: 1 }, { blocks: m, footer: true, fmt: 'decimal', start: 1 }, { blocks: eCover, footer: false },
+    ] };
+  }
+
+  Y.gen = { defaults, defaultTasks, suggestTitles, suggestQuestions, suggestHypotheses, genProposal, genPaper, genThesis, timelineRows, monthSpan, MONTHS, LBL, numberRefs };
+})(YRS);
+
+/* ===== Journal metrics calculators + evaluator (course notes: «شاخص‌های ارزیابی مجلات علمی») ===== */
+(function (Y) {
+  'use strict';
+  const { clamp } = Y;
+  const num = v => (v === '' || v == null || isNaN(+v)) ? null : +v;
+
+  // --- formulas from the notes ---
+  const calcIF = (citesToLast2y, itemsLast2y) => itemsLast2y > 0 ? citesToLast2y / itemsLast2y : null;          // IF = cites in year to items of previous 2y / items of those 2y
+  const calcCiteScore = (citesToLast4y, itemsLast4y) => itemsLast4y > 0 ? citesToLast4y / itemsLast4y : null;   // 4-year window (Scopus)
+  function hIndex(cites) { const a = cites.map(Number).filter(x => !isNaN(x)).sort((x, y) => y - x); let h = 0; a.forEach((c, i) => { if (c >= i + 1) h = i + 1; }); return h; }
+  function quartile(rank, total) { // rank 1 = best in category
+    if (!rank || !total || rank > total) return null; const f = rank / total;
+    return f <= 0.25 ? 'Q1' : f <= 0.5 ? 'Q2' : f <= 0.75 ? 'Q3' : 'Q4';
+  }
+  const QV = { Q1: 100, Q2: 75, Q3: 50, Q4: 25 };
+
+  function scoreJournal(j, prefs) {
+    prefs = prefs || {}; const flags = []; const notes = []; const cat = {};
+    // 1) citation-based
+    const q = j.quartile || (j.fieldRank && j.fieldTotal ? quartile(+j.fieldRank, +j.fieldTotal) : null);
+    const parts = [];
+    if (q) parts.push(QV[q]);
+    const IF = num(j.IF), CS = num(j.CiteScore), SJR = num(j.SJR), H = num(j.hIndex);
+    if (IF != null) parts.push(clamp(IF / 6, 0, 1) * 100);
+    if (CS != null) parts.push(clamp(CS / 10, 0, 1) * 100);
+    if (SJR != null) parts.push(clamp(SJR / 1.5, 0, 1) * 100);
+    if (H != null) parts.push(clamp(H / 150, 0, 1) * 100);
+    cat.citation = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : null;
+    const sc = num(j.selfCitePct); if (sc != null && sc > 25) { flags.push(`نرخ خودارجاعی ${sc}٪ — طبق جزوه، خوداستنادی می‌تواند شاخص را تحریف کند.`); cat.citation = cat.citation != null ? Math.max(0, cat.citation - 10) : null; }
+    if (IF != null && CS == null && SJR == null) notes.push('IF فقط پنجرهٔ دوساله را می‌بیند؛ CiteScore (۴ ساله) و SJR (۳ ساله، وزن‌دهی به اعتبار ارجاع‌دهنده) را هم ببینید.');
+    // 2) acceptance & publication
+    const ar = num(j.acceptRate), rd = num(j.reviewDays), pdays = num(j.pubDays); const pp = [];
+    if (ar != null) pp.push(ar <= 30 ? 100 : ar <= 50 ? 80 : ar <= 70 ? 55 : 30);
+    const urgency = prefs.urgency || 'normal';
+    if (rd != null) pp.push(rd <= 45 ? 100 : rd <= 90 ? 70 : rd <= 150 ? 40 : 20);
+    if (pdays != null) pp.push(pdays <= 30 ? 100 : pdays <= 60 ? 75 : pdays <= 120 ? 45 : 20);
+    cat.process = pp.length ? Math.round(pp.reduce((a, b) => a + b, 0) / pp.length) : null;
+    // 3) indexing
+    const ix = j.indexing || {};
+    let isc = 0; if (ix.scopus) isc += 40; if (ix.wos) isc += 40; if (ix.pubmed) isc += 10; if (ix.doaj) isc += 5; if (ix.other) isc += 5; if (j.jcr) isc += 10;
+    cat.indexing = Object.keys(ix).length || j.jcr != null ? clamp(isc, 0, 100) : null;
+    // 4) access & scientific quality
+    const aq = [];
+    if (j.oa) aq.push({ gold: 100, diamond: 100, hybrid: 75, subscription: 55 }[j.oa] || 55);
+    if (j.peerReview) aq.push({ 'double-blind': 100, single: 90, open: 80, none: 0 }[j.peerReview] ?? 50);
+    if (j.cope != null) aq.push(j.cope ? 100 : 30);
+    cat.access = aq.length ? Math.round(aq.reduce((a, b) => a + b, 0) / aq.length) : null;
+    // 5) reputation
+    const rp = [];
+    if (j.fieldRank && j.fieldTotal) rp.push(100 * (1 - (+j.fieldRank - 1) / Math.max(1, +j.fieldTotal)));
+    if (num(j.reputation) != null) rp.push(clamp(+j.reputation, 1, 5) * 20);
+    if (num(j.altmetric) != null) rp.push(clamp(+j.altmetric, 0, 5) * 20);
+    cat.reputation = rp.length ? Math.round(rp.reduce((a, b) => a + b, 0) / rp.length) : null;
+    // 6) financial
+    const apc = num(j.apc); let fin = null;
+    if (apc != null) { fin = apc === 0 ? 100 : apc <= 1000 ? 80 : apc <= 2500 ? 55 : apc <= 4000 ? 35 : 15; }
+    const budget = num(prefs.budgetUSD);
+    if (apc != null && budget != null && apc > budget) { fin = Math.min(fin, 10); flags.push(`هزینهٔ APC (${apc}$) از بودجهٔ شما (${budget}$) بیشتر است.`); }
+    if (prefs.needOA && j.oa === 'subscription') flags.push('شما دسترسی آزاد خواستید ولی مدل مجله اشتراکی است.');
+    cat.financial = fin;
+
+    // weights (adapt to preferences)
+    let w = { citation: .30, indexing: .20, process: .15, access: .15, reputation: .10, financial: .10 };
+    if (urgency === 'high') { w.process += .10; w.citation -= .06; w.reputation -= .04; }
+    if (budget != null && budget <= 500) { w.financial += .08; w.reputation -= .04; w.citation -= .04; }
+    const avail = Object.keys(w).filter(k => cat[k] != null);
+    const ws = avail.reduce((a, k) => a + w[k], 0);
+    let base = ws ? avail.reduce((a, k) => a + cat[k] * w[k], 0) / ws : 0;
+
+    // red flags (heuristic, not proof)
+    if (!ix.scopus && !ix.wos && !ix.doaj && Object.keys(ix).length) flags.push('در Scopus، Web of Science و DOAJ نمایه نشده؛ پیش از ارسال اعتبار مجله را از منابع رسمی بررسی کنید.');
+    if (rd != null && ar != null && rd < 14 && ar > 85) flags.push('داوری بسیار سریع + پذیرش بسیار بالا: نشانهٔ احتمالی مجلهٔ نامعتبر.');
+    if (j.peerReview === 'none') flags.push('داوری همتا ندارد.');
+    if (j.cope === false) flags.push('عضو COPE / رعایت اصول اخلاق نشر ثابت نشده است.');
+    if (apc != null && apc > 0 && !ix.scopus && !ix.wos && !ix.doaj) flags.push('پرداخت APC بدون نمایه‌سازی معتبر: ریسک بالا.');
+
+    // fit with paper strength (slide: Q1 high-quality/high-impact … Q4 lower importance)
+    const strength = prefs.strength || 'solid';
+    const target = { strong: ['Q1', 'Q2'], solid: ['Q2', 'Q3'], incremental: ['Q3', 'Q4'] }[strength];
+    let fit = null;
+    if (q) {
+      if (target.includes(q)) fit = { s: 'good', m: `${q} با سطح مقالهٔ شما سازگار است.` };
+      else if (QV[q] > QV[target[0]]) { fit = { s: 'stretch', m: `${q} بالاتر از سطح خوداظهاری مقاله است؛ شانس پذیرش کمتر / زمان داوری بیشتر.` }; base -= 8; }
+      else { fit = { s: 'under', m: `${q} پایین‌تر از سطح مقاله است؛ شاید بتوان مجلهٔ بهتری هدف گرفت.` }; base -= 4; }
+    }
+    base = Math.round(clamp(base, 0, 100));
+    const grade = base >= 80 ? 'عالی' : base >= 65 ? 'خوب' : base >= 50 ? 'متوسط' : 'ضعیف';
+    const missing = Object.keys(cat).filter(k => cat[k] == null);
+    return { name: j.name || '—', quartile: q, score: base, grade, categories: cat, flags, notes, fit, missing, weights: w };
+  }
+  function rank(list, prefs) { return list.map(j => scoreJournal(j, prefs)).sort((a, b) => b.score - a.score - (b.flags.length - a.flags.length) * 0.001); }
+  const CAT_LABEL = { citation: 'مبتنی بر استناد', process: 'پذیرش و انتشار', indexing: 'نمایه‌سازی', access: 'دسترسی‌پذیری و کیفیت', reputation: 'شهرت و اثر اجتماعی', financial: 'مالی' };
+
+  Y.journal = { calcIF, calcCiteScore, hIndex, quartile, scoreJournal, rank, CAT_LABEL };
+})(YRS);
+
+if (typeof module !== "undefined" && module.exports) module.exports = YRS;
+</script>
+<script>
+(function(){
+'use strict';
+const Y = YRS, $ = (s, r) => (r || document).querySelector(s);
+document.getElementById('ver').textContent = Y.VERSION;
+function h(tag, a, ...kids){const e=document.createElement(tag);if(a)for(const k in a){const v=a[k];if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,k.startsWith('aria-')?'true':'');else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c))});return e}
+const store={get(k,d){try{const v=localStorage.getItem('yrs.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('yrs.'+k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+const fa=Y.toFaDigits;
+
+/* ---------- state ---------- */
+const P=Object.assign(Y.gen.defaults(),store.get('profile',{}));
+const MAN=store.get('manual',{}); const ROAD=store.get('road',{});
+let JL=store.get('journals',null);
+const save=()=>store.set('profile',P);
+
+/* ---------- tabs ---------- */
+const TABS=[['profile','۱ · پروفایل پژوهش'],['build','۲ · ساخت'],['audit','۳ · ممیزی'],['journal','۴ · مجلات'],['roadmap','۵ · نقشهٔ راه و قواعد']];
+function route(){const k=(location.hash||'#profile').slice(1);return TABS.some(t=>t[0]===k)?k:'profile'}
+function render(){
+  const cur=route();
+  $('#tabs').replaceChildren(...TABS.map(t=>h('a',{href:'#'+t[0],'aria-current':t[0]===cur?'page':null},t[1])));
+  const v={profile:vProfile,build:vBuild,audit:vAudit,journal:vJournal,roadmap:vRoad}[cur]();
+  $('#main').replaceChildren(v);
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ---------- field builder ---------- */
+function F(k,label,o){o=o||{};
+  const id='f-'+k;let el;
+  if(o.opts){el=h('select',{id},...o.opts.map(x=>h('option',{value:x[0],selected:String(P[k])===String(x[0])},x[1])))}
+  else if(o.area){el=h('textarea',{id,placeholder:o.ph||'',rows:o.rows||4});el.value=P[k]||''}
+  else{el=h('input',{id,type:o.type||'text',placeholder:o.ph||''});el.value=P[k]==null?'':P[k]}
+  el.addEventListener('input',()=>{P[k]=o.num?+el.value:el.value;save()});
+  return h('div',{class:'field'+(o.wide||o.area?' wide':'')},h('label',{for:id},label),el,o.hint?h('span',{class:'hint'},o.hint):null);
+}
+const mapObj=o=>Object.entries(o);
+
+/* ---------- 1. profile ---------- */
+function vProfile(){
+  const sug=h('div',{class:'row'});
+  const T={a:'',p:'',m:'',ae:'',pe:'',me:''};
+  const tb=h('div',{class:'grid'},
+    mini('نوع کار (مثلاً الگوریتم زمان‌بندی)',v=>T.a=v),mini('مسئلهٔ هدف (مثلاً زمان‌بندی وظایف در رایانش ابری)',v=>T.p=v),mini('رویکرد (مثلاً امتیاز سلامت ماشین‌های مجازی)',v=>T.m=v),
+    mini('English: artifact (algorithm)',v=>T.ae=v),mini('English: problem (task scheduling in cloud computing)',v=>T.pe=v),mini('English: approach (health-score)',v=>T.me=v));
+  function mini(l,fn){const i=h('input',{type:'text','aria-label':l,placeholder:l});i.addEventListener('input',()=>fn(i.value));return i}
+  const apply=h('button',{onclick:()=>{const s=Y.gen.suggestTitles({artifact:T.a,problem:T.p,approach:T.m,artifactEn:T.ae,problemEn:T.pe,approachEn:T.me});if(s.fa){P.titleFa=s.fa;$('#f-titleFa').value=s.fa}if(s.en){P.titleEn=s.en;$('#f-titleEn').value=s.en}save();toast(s.fa?'عنوان پیشنهادی گذاشته شد؛ ویرایشش کن':'ابتدا نوع کار و مسئله را بنویس')}},'ساخت عنوان پیشنهادی');
+  return h('section',{class:'view'},
+    h('div',null,h('h2',null,'چند پرسش دربارهٔ پژوهش تو'),h('p',{class:'lead'},'یک بار پاسخ بده؛ همین پروفایل برای پروپوزال، مقاله و پایان‌نامه استفاده می‌شود. هر چه خالی بماند در خروجی به‌صورت جای‌خالی زردرنگ می‌آید و ممیزی آن را «حیاتی» ثبت می‌کند. ابزار هیچ نتیجه یا منبعی نمی‌سازد.')),
+    h('div',{class:'panel'},h('h3',null,'۱) عنوان'),
+      h('details',null,h('summary',null,'کمک برای ساخت عنوان (اختیاری)'),h('div',{class:'in'},h('p',{class:'note'},'جزوه: عنوان جملهٔ خبری، یک تا دو سطر، بدون اختصار و متناسب با رشته و علایق دانشجو.'),tb,apply)),
+      h('div',{class:'grid'},F('titleFa','عنوان فارسی',{hint:'۶ تا ۲۵ کلمه، بدون کلمهٔ اختصاری'}),F('titleEn','English title'),F('kwFa','کلیدواژه‌های فارسی',{hint:'۳ تا ۷ مورد، با ویرگول'}),F('kwEn','English keywords'))),
+    h('div',{class:'panel'},h('h3',null,'۲) مسئله و اهمیت'),
+      F('problem','بیان مسئله',{area:true,rows:6,hint:'یک تا دو صفحه: معرفی موضوع و انگیزه ← چالش پیش‌رو ← چارچوب راهکار پیشنهادی'}),
+      F('importance','اهمیت و ضرورت',{area:true,hint:'اختلاف نظرها و خلأهای پژوهشی، میزان نیاز، فواید نظری و عملی'}),
+      F('gap','شکاف پژوهشی کارهای پیشین',{area:true,hint:'کارهای قبلی چه محدودیتی دارند و کار شما کدام را پر می‌کند؟'})),
+    h('div',{class:'panel'},h('h3',null,'۳) اهداف، پرسش‌ها و فرضیه‌ها'),
+      F('objectives','اهداف (هر خط یک هدف؛ خط اول هدف اصلی)',{area:true}),
+      h('div',{class:'row'},h('button',{onclick:()=>{const q=Y.gen.suggestQuestions(P.objectives);if(!q.length)return toast('ابتدا اهداف را بنویس');P.questions=q.join('\n');save();render();toast('پرسش‌ها از روی اهداف ساخته شد؛ ویرایش کن')}},'ساخت پرسش از اهداف')),
+      F('questions','پرسش‌های تحقیق (با «چه/چرا/چگونه»)',{area:true}),
+      F('dep','متغیرهای وابسته / معیارهای ارزیابی (هر خط یکی)',{area:true,rows:3}),F('indep','متغیرهای مستقل / ورودی‌ها (هر خط یکی)',{area:true,rows:3}),
+      h('div',{class:'row'},F('hypName','نام رویکرد پیشنهادی در فرضیه',{ph:'الگوریتم پیشنهادی'}),h('button',{onclick:()=>{const q=Y.gen.suggestHypotheses(P.dep,P.hypName);if(!q.length)return toast('ابتدا متغیرهای وابسته را بنویس');P.hypotheses=q.join('\n');save();render();toast('فرضیه‌ها ساخته شد؛ ویرایش کن')}},'ساخت فرضیه از متغیرها')),
+      F('hypotheses','فرضیه‌ها (هر کدام یک جملهٔ خبری)',{area:true}),
+      F('beneficiaries','بهره‌وران (در صورت هدف کاربردی)',{area:true,rows:2}),F('innovation','جنبهٔ نوآوری',{area:true,rows:3,hint:'تمایز نسبت به کارهای پیشین؛ باید قابل اثبات باشد و استاد راهنما آن را تأیید کند'})),
+    h('div',{class:'panel'},h('h3',null,'۴) روش'),
+      h('div',{class:'grid'},
+        F('purposeType','نوع تحقیق از نظر هدف',{opts:mapObj(Y.gen.LBL.purpose)}),F('dataType','از نظر ماهیت داده',{opts:mapObj(Y.gen.LBL.data)}),
+        F('approach','از نظر رویکرد گردآوری',{opts:mapObj(Y.gen.LBL.approach)}),F('reasoning','از نظر منطق استدلال',{opts:mapObj(Y.gen.LBL.reasoning)})),
+      F('steps','مراحل انجام کار (هر خط یک مرحله)',{area:true}),
+      h('div',{class:'grid'},F('dataCollection','روش گردآوری داده',{ph:'کتابخانه‌ای / میدانی'}),F('tools','ابزار گردآوری',{ph:'مقالات معتبر، پرسشنامه، ...'}),F('population','جامعه/نمونه یا بستر شبیه‌سازی'),F('analysisTools','ابزار تحلیل',{ph:'SPSS, MATLAB, CloudSim'}))),
+    h('div',{class:'panel'},h('h3',null,'۵) پیشینه و منابع'),
+      F('related','کارهای پیشین (هر خط یا پاراگراف = یک پژوهش، با شمارهٔ منبع در انتها مثل [3])',{area:true,rows:6,hint:'۱۰ تا ۱۵ کار مرتبط؛ حداقل ۴۰٪ از سه سال اخیر؛ هر کدام ۲–۳ سطر با مزایا و معایب'}),
+      F('references','فهرست منابع (هر خط یک منبع؛ شماره‌گذاری خودکار)',{area:true,rows:6,hint:'قالب استاندارد؛ از اندنوت یا Cite در Google Scholar بگیر'})),
+    h('div',{class:'panel'},h('h3',null,'۶) نتایج (برای مقاله و پایان‌نامه)'),
+      F('results','نتایج کلیدی (واقعی)',{area:true}),F('limitations','محدودیت‌ها',{area:true,rows:2}),F('conclusion','نتیجه‌گیری',{area:true,rows:3}),F('future','کارهای آینده',{area:true,rows:2})),
+    h('details',null,h('summary',null,'۷) مشخصات دانشجو، استادان و زمان‌بندی'),h('div',{class:'in'},
+      h('div',{class:'grid'},F('first','نام'),F('last','نام خانوادگی'),F('studentId','شمارهٔ دانشجویی'),F('field','رشته'),F('orient','گرایش'),F('level','مقطع'),F('faculty','دانشکده'),F('dept','گروه'),F('univ','دانشگاه'),F('branch','واحد'),F('entryYear','سال ورود'),F('phone','تلفن'),F('email','ایمیل',{type:'email'}),F('affiliationEn','وابستگی انگلیسی'),
+        F('advisor','استاد راهنما'),F('advisorField','تخصص راهنما'),F('advisorRank','مرتبهٔ علمی'),F('advisorStatus','نحوهٔ همکاری',{opts:['تمام وقت','نیمه وقت','مدعو'].map(x=>[x,x])}),F('consultant','استاد مشاور'),F('units','واحد پایان‌نامه',{type:'number',num:true}),
+        F('season','نیم‌سال',{opts:['بهار','تابستان','پاییز','زمستان'].map(x=>[x,x])}),F('year','سال (شمسی)',{type:'number',num:true}),
+        F('labNeeded','نیاز به آزمایشگاه واحد',{opts:[['no','خیر'],['yes','بلی']]}),F('labTable','جزئیات آزمایشگاه',{ph:'نوع آزمایشگاه، تجهیزات، مقدار'}),
+        F('startMonth','ماه شروع',{opts:Y.gen.MONTHS.map((m,i)=>[i+1,m])}),F('startYear','سال شروع',{type:'number',num:true})),
+      F('tasks','فعالیت‌ها و مدت (هر خط: «شرح | ماه»؛ مجموع باید ۶ تا ۱۲ ماه باشد)',{area:true,rows:8}),
+      h('button',{onclick:()=>{P.tasks=Y.gen.defaultTasks();save();render()}},'بازگشت به زمان‌بندی نمونهٔ جزوه'))),
+    h('div',{class:'row'},h('button',{class:'primary',onclick:()=>{location.hash='#build'}},'ادامه: ساخت خروجی ←'),h('button',{onclick:()=>{Object.assign(P,Y.gen.defaults());save();render();toast('پروفایل پاک شد')}},'پاک‌کردن پروفایل')));
+}
+
+/* ---------- audit renderer ---------- */
+const ST={pass:'درست',warn:'هشدار',fail:'ناموفق',pending:'نیازمند تأیید',na:'نامربوط'};
+const SEV={critical:'حیاتی',major:'مهم',minor:'جزئی'};
+function ring(score){const c=2*Math.PI*46,col=score>=90?'var(--ok)':score>=75?'var(--accent)':score>=55?'var(--warn)':'var(--bad)';
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 112 112');s.setAttribute('class','ring');s.setAttribute('role','img');s.setAttribute('aria-label','امتیاز '+score);
+  s.innerHTML=`<circle cx="56" cy="56" r="46" fill="none" stroke="var(--surface2)" stroke-width="10"/><circle cx="56" cy="56" r="46" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*score/100} ${c}" transform="rotate(-90 56 56)"/><text x="56" y="64" text-anchor="middle" font-size="30" fill="var(--fg)">${fa(score)}</text>`;return s}
+function renderAudit(res,rerun){
+  const w=h('div',{class:'grid',style:'grid-template-columns:1fr'});
+  const top=h('div',{class:'panel'},h('div',{class:'score'},ring(res.score),h('div',{style:'display:grid;gap:8px'},h('h2',{style:'margin:0'},res.verdict),
+    h('div',{class:'counts'},...['pass','warn','fail','pending'].map(k=>h('span',{class:'pill '+k},ST[k]+': '+fa(res.counts[k])))),
+    h('span',{class:'note'},`${fa(res.stats.words)} کلمه · ${fa(res.stats.refs)} منبع · ${fa(res.stats.placeholders)} جای‌خالی · امتیاز فقط از موارد قطعی (نه «نیازمند تأیید») محاسبه می‌شود`))),
+    h('div',{class:'bars'},...Object.entries(res.groups).filter(([,g])=>g.tot>0).map(([n,g])=>{const p=Math.round(100*g.got/g.tot);return h('div',{class:'bar'},h('span',null,n),h('i',null,h('b',{style:`width:${p}%`})),h('span',null,fa(p)+'٪'))})));
+  const order={fail:0,warn:1,pending:2,pass:3,na:4},sv={critical:0,major:1,minor:2};
+  const items=[...res.items].sort((a,b)=>order[a.status]-order[b.status]||sv[a.sev]-sv[b.sev]);
+  let filter='issues';
+  const list=h('div',{style:'display:grid;gap:8px'});
+  const draw=()=>{list.replaceChildren(...items.filter(i=>filter==='all'||(filter==='issues'?['fail','warn','pending'].includes(i.status):i.manual)).map(i=>{
+    const sel=i.manual?h('select',{'aria-label':'پاسخ',onchange:e=>{if(e.target.value)MAN[i.id]=e.target.value;else delete MAN[i.id];store.set('manual',MAN);rerun()}},...[['','— پاسخ بده —'],['yes','بله'],['part','تا حدی'],['no','خیر'],['na','مرتبط نیست']].map(o=>h('option',{value:o[0],selected:(MAN[i.id]||'')===o[0]},o[1]))):null;
+    return h('div',{class:'find '+i.status},h('div',{class:'t'},h('span',{class:'pill '+i.status},ST[i.status]),h('span',null,i.title),h('span',{class:'note'},SEV[i.sev]),sel),i.msg?h('div',{class:'m'},i.msg):null,i.status!=='pass'&&i.fix?h('div',{class:'fix'},'اصلاح: '+i.fix):null,h('div',{class:'note'},'منبع قاعده: '+i.src))}))};
+  const seg=h('div',{class:'seg',role:'group','aria-label':'فیلتر'},...[['issues','مشکل‌ها'],['manual','پرسش‌های دستی'],['all','همه']].map(f=>h('button',{'aria-pressed':f[0]===filter,onclick:e=>{filter=f[0];[...seg.children].forEach(b=>b.setAttribute('aria-pressed',b===e.target?'true':'false'));draw()}},f[1])));
+  draw();
+  const rep=()=>`گزارش ممیزی (${res.doc}) — امتیاز ${res.score}/100 — ${res.verdict}\n`+res.items.filter(i=>i.status!=='pass'&&i.status!=='na').map(i=>`[${ST[i.status]}|${SEV[i.sev]}] ${i.title}${i.msg?' — '+i.msg:''}${i.fix?' | اصلاح: '+i.fix:''} (${i.src})`).join('\n');
+  w.append(top,h('div',{class:'row'},seg,h('button',{onclick:()=>copy(rep())},'کپی گزارش')),list);return w}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('کپی شد'),()=>{const ta=h('textarea',{style:'position:fixed;opacity:0'});ta.value=t;document.body.append(ta);ta.select();try{document.execCommand('copy');toast('کپی شد')}catch(e){toast('کپی ناموفق؛ متن را دستی انتخاب کنید')}ta.remove()})}
+function download(name,bytes,mime){try{const a=h('a',{href:URL.createObjectURL(new Blob([bytes],{type:mime})),download:name});document.body.append(a);a.click();a.remove();toast('اگر دانلود شروع نشد، صفحه را به‌صورت فایل HTML روی رایانه باز کن')}catch(e){toast('دانلود در این محیط ممکن نیست؛ از «کپی متن» استفاده کن')}}
+
+/* ---------- 2. build ---------- */
+let BT=store.get('buildType','proposal');
+function vBuild(){
+  const out=h('div'),res=h('div');
+  const gen=()=>BT==='proposal'?Y.gen.genProposal(P):BT==='thesis'?Y.gen.genThesis(P):Y.gen.genPaper(P);
+  const show=()=>{
+    const doc=gen(),txt=Y.docx.toText(doc);
+    const pre=h('pre',{class:'out'});pre.innerHTML=Y.esc(txt).replace(/【[^】]*】/g,m=>`<span class="ph">${m}</span>`);
+    out.replaceChildren(h('div',{class:'row'},
+      h('button',{class:'primary',onclick:()=>download((BT==='proposal'?'proposal':BT==='thesis'?'thesis':'paper')+'-'+(P.last||'draft')+'.docx',Y.docx.build(doc),'application/vnd.openxmlformats-officedocument.wordprocessingml.document')},'دانلود Word (.docx)'),
+      h('button',{onclick:()=>copy(txt)},'کپی متن'),h('button',{onclick:()=>download('draft.txt',txt,'text/plain;charset=utf-8')},'دانلود متن')),
+      h('p',{class:'note'},'قلم‌ها: B Lotus / B Titr / B Nazanin باید روی رایانه نصب باشند. در Word پس از باز کردن روی «Update Field» بزن تا فهرست مطالب ساخته شود. جای‌خالی‌ها زرد هستند.'),pre);
+    const r=Y.audit(BT,txt,{manual:MAN});res.replaceChildren(h('h2',null,'ممیزی خودکار همین خروجی'),h('p',{class:'lead'},'جای‌خالی‌ها تا پر نشوند «حیاتی» حساب می‌شوند؛ به همین دلیل امتیاز اولیه پایین‌تر از ظاهر کامل متن است.'),renderAudit(r,show));
+  };
+  const typeSeg=h('div',{class:'seg',role:'group'},...[['proposal','پروپوزال'],['paper','مقاله'],['thesis','پایان‌نامه']].map(t=>h('button',{'aria-pressed':BT===t[0],onclick:e=>{BT=t[0];store.set('buildType',BT);render()}},t[1])));
+  const opt=BT==='paper'?h('div',{class:'row'},F('paperLang','زبان مقاله',{opts:[['fa','فارسی'],['en','English']]})):BT==='thesis'?h('div',{class:'row'},F('chapterVariant','ساختار فصل‌ها',{opts:[['standard','استاندارد جزوه: کلیات / ادبیات / روش / تحلیل / نتیجه'],['engineering','نمونهٔ مهندسی: ادبیات / پیشینه / روش پیشنهادی / ارزیابی']]})):null;
+  if(opt)opt.querySelectorAll('select').forEach(s=>s.addEventListener('change',show));
+  setTimeout(show,0);
+  return h('section',{class:'view'},h('div',null,h('h2',null,'ساخت خروجی'),h('p',{class:'lead'},'ساختار دقیقاً از قواعد استاد: بخش‌های پروپوزال، ۱۲ عنصر مقاله، و بخش‌های پایان‌نامه با شماره‌گذاری فصل-بخش، حاشیه‌ها و قلم‌های آیین‌نگارش.')),typeSeg,opt,h('div',{class:'panel'},out),h('div',{class:'panel'},res));
+}
+
+/* ---------- 3. audit ---------- */
+let AT=store.get('auditType','proposal'),ATEXT='',AMETA=null;
+function vAudit(){
+  const out=h('div'),ta=h('textarea',{id:'a-text',rows:12,placeholder:'متن پروپوزال/مقاله/پایان‌نامه را اینجا بچسبان یا فایل .docx / .txt بارگذاری کن',style:'min-height:220px'});ta.value=ATEXT;ta.addEventListener('input',()=>{ATEXT=ta.value;AMETA=null});
+  const fi=h('input',{type:'file',id:'a-file',accept:'.docx,.txt,.md'});
+  fi.addEventListener('change',async()=>{const f=fi.files[0];if(!f)return;try{if(/\.docx$/i.test(f.name)){const d=await Y.docx.read(await f.arrayBuffer());ATEXT=d.text;AMETA=d.meta}else{ATEXT=await f.text();AMETA=null}ta.value=ATEXT;toast('فایل خوانده شد: '+fa(Y.wc(ATEXT))+' کلمه');run()}catch(e){toast('خواندن فایل ناموفق: '+e.message)}});
+  const run=()=>{if(!ATEXT.trim())return toast('متنی برای ممیزی وجود ندارد');const r=Y.audit(AT,ATEXT,{manual:MAN,meta:AMETA});out.replaceChildren(renderAudit(r,run))};
+  const seg=h('div',{class:'seg',role:'group'},...[['proposal','پروپوزال'],['paper','مقالهٔ پژوهشی'],['thesis','پایان‌نامه']].map(t=>h('button',{'aria-pressed':AT===t[0],onclick:()=>{AT=t[0];store.set('auditType',AT);render()}},t[1])));
+  if(ATEXT)setTimeout(run,0);
+  return h('section',{class:'view'},h('div',null,h('h2',null,'ممیزی'),h('p',{class:'lead'},'هر قاعده منبع خودش را از جزوه نشان می‌دهد. ممیزی روی متن کار می‌کند؛ برای پایان‌نامه با فایل Word، اندازهٔ کاغذ، حاشیه‌ها و قلم هم بررسی می‌شود. فایل شما بیرون از مرورگر فرستاده نمی‌شود.')),
+    seg,h('div',{class:'panel'},h('div',{class:'field wide'},h('label',{for:'a-file'},'بارگذاری فایل'),fi),h('div',{class:'field wide'},h('label',{for:'a-text'},'متن'),ta),h('div',{class:'row'},h('button',{class:'primary',onclick:run},'اجرای ممیزی'))),out);
+}
+
+/* ---------- 4. journal ---------- */
+const JF=[['name','نام مجله','text'],['quartile','چارک (JCR/Scopus)','sel:|Q1|Q2|Q3|Q4'],['IF','Impact Factor','num'],['CiteScore','CiteScore','num'],['SJR','SJR','num'],['hIndex','h-index مجله','num'],['fieldRank','رتبه در حوزه','num'],['fieldTotal','تعداد مجلات حوزه','num'],['acceptRate','نرخ پذیرش (٪)','num'],['reviewDays','زمان داوری (روز)','num'],['pubDays','تا انتشار پس از پذیرش (روز)','num'],['apc','هزینهٔ انتشار APC (دلار)','num'],['selfCitePct','خودارجاعی (٪)','num'],['reputation','شهرت میان محققان (۱ تا ۵)','num']];
+function newJ(){return{name:'',quartile:'',indexing:{},oa:'',peerReview:'',cope:null}}
+function vJournal(){
+  if(!JL||!JL.list)JL={list:[newJ()],prefs:{strength:'solid',urgency:'normal',budgetUSD:'',needOA:false}};
+  const sv=()=>store.set('journals',JL);const res=h('div'),cards=h('div',{style:'display:grid;gap:12px'});
+  const card=(j,idx)=>{const g=h('div',{class:'grid'},...JF.map(f=>{const id=`j${idx}-${f[0]}`;let el;
+      if(f[2].startsWith('sel:'))el=h('select',{id},...f[2].slice(4).split('|').map(o=>h('option',{value:o,selected:j[f[0]]===o},o||'—')));else{el=h('input',{id,type:f[2]==='num'?'number':'text',step:'any'});el.value=j[f[0]]==null?'':j[f[0]]}
+      el.addEventListener('input',()=>{j[f[0]]=el.value;sv()});return h('div',{class:'field'},h('label',{for:id},f[1]),el)}),
+    h('div',{class:'field'},h('label',{for:`j${idx}-oa`},'مدل دسترسی'),sel(`j${idx}-oa`,[['','—'],['gold','دسترسی آزاد (Gold)'],['diamond','Diamond (رایگان)'],['hybrid','Hybrid'],['subscription','اشتراکی']],j.oa,v=>{j.oa=v;sv()})),
+    h('div',{class:'field'},h('label',{for:`j${idx}-pr`},'نوع داوری'),sel(`j${idx}-pr`,[['','—'],['double-blind','دوسوکور'],['single','یک‌سوکور'],['open','باز'],['none','ندارد']],j.peerReview,v=>{j.peerReview=v;sv()})),
+    h('div',{class:'field'},h('label',{for:`j${idx}-cope`},'عضو COPE / اخلاق نشر'),sel(`j${idx}-cope`,[['','نامشخص'],['1','بله'],['0','خیر']],j.cope==null?'':j.cope?'1':'0',v=>{j.cope=v===''?null:v==='1';sv()})),
+    h('div',{class:'field wide'},h('label',null,'نمایه‌سازی'),h('div',{class:'checks'},...[['scopus','Scopus'],['wos','Web of Science'],['pubmed','PubMed'],['doaj','DOAJ'],['other','دیگر']].map(x=>h('label',null,h('input',{type:'checkbox',checked:!!j.indexing[x[0]],onchange:e=>{j.indexing[x[0]]=e.target.checked;sv()}}),x[1])),h('label',null,h('input',{type:'checkbox',checked:!!j.jcr,onchange:e=>{j.jcr=e.target.checked;sv()}}),'رتبه‌بندی JCR'))));
+    return h('div',{class:'jc'},h('div',{class:'row',style:'justify-content:space-between'},h('h3',null,'مجلهٔ '+fa(idx+1)),JL.list.length>1?h('button',{onclick:()=>{JL.list.splice(idx,1);sv();render()}},'حذف'):null),g)};
+  function sel(id,opts,val,fn){const s=h('select',{id},...opts.map(o=>h('option',{value:o[0],selected:String(val||'')===o[0]},o[1])));s.addEventListener('change',()=>fn(s.value));return s}
+  const draw=()=>cards.replaceChildren(...JL.list.map(card));draw();
+  const run=()=>{const L=JL.list.map(j=>{const o=Object.assign({},j);['IF','CiteScore','SJR','hIndex','fieldRank','fieldTotal','acceptRate','reviewDays','pubDays','apc','selfCitePct','reputation'].forEach(k=>{o[k]=o[k]===''||o[k]==null?null:+o[k]});o.indexing=Object.assign({},j.indexing);if(!Object.values(o.indexing).some(Boolean)&&!j.jcr)o.indexing={};if(!Object.keys(o.indexing).length)o.indexing={};return o});
+    const r=Y.journal.rank(L,{strength:JL.prefs.strength,urgency:JL.prefs.urgency,budgetUSD:JL.prefs.budgetUSD===''?null:+JL.prefs.budgetUSD,needOA:JL.prefs.needOA});
+    res.replaceChildren(h('h2',null,'نتیجهٔ مقایسه'),...r.map((x,i)=>h('div',{class:'panel'},h('div',{class:'score'},ring(x.score),h('div',{style:'display:grid;gap:4px'},h('h3',null,`${fa(i+1)}. ${x.name} ${x.quartile?'· '+x.quartile:''}`),h('span',{class:'pill '+(x.score>=65?'pass':x.score>=50?'warn':'fail')},x.grade),x.fit?h('span',{class:'note'},x.fit.m):null)),
+      h('div',{class:'bars'},...Object.entries(x.categories).map(([k,v])=>h('div',{class:'bar'},h('span',null,Y.journal.CAT_LABEL[k]),h('i',null,h('b',{style:`width:${v||0}%`})),h('span',null,v==null?'؟':fa(v))))),
+      ...x.flags.map(f=>h('div',{class:'find fail'},h('div',{class:'t'},'⚠ '+f))),...x.notes.map(f=>h('div',{class:'find pending'},h('div',{class:'m'},f))),
+      x.missing.length?h('div',{class:'note'},'دادهٔ واردنشده (در امتیاز لحاظ نشد): '+x.missing.map(k=>Y.journal.CAT_LABEL[k]).join('، ')):null)),
+      h('p',{class:'note'},'مقادیر را از JCR، Scopus و SCImago وارد کن؛ این ابزار داده‌ای از اینترنت نمی‌گیرد. هشدارها اکتشافی‌اند و اثبات نامعتبر بودن نیستند.'))};
+  const pf=h('div',{class:'grid'},
+    h('div',{class:'field'},h('label',{for:'p-str'},'قدرت مقالهٔ شما'),sel('p-str',[['strong','قوی و نوآورانه'],['solid','متوسط رو به خوب'],['incremental','تکمیلی/تدریجی']],JL.prefs.strength,v=>{JL.prefs.strength=v;sv()})),
+    h('div',{class:'field'},h('label',{for:'p-urg'},'فوریت انتشار'),sel('p-urg',[['high','بالا'],['normal','معمولی'],['low','کم']],JL.prefs.urgency,v=>{JL.prefs.urgency=v;sv()})),
+    h('div',{class:'field'},h('label',{for:'p-bud'},'سقف بودجهٔ APC (دلار؛ خالی = نامحدود)'),(()=>{const i=h('input',{id:'p-bud',type:'number'});i.value=JL.prefs.budgetUSD;i.addEventListener('input',()=>{JL.prefs.budgetUSD=i.value;sv()});return i})()),
+    h('div',{class:'field'},h('label',null,'دسترسی آزاد لازم است'),h('div',{class:'checks'},h('label',null,h('input',{type:'checkbox',checked:JL.prefs.needOA,onchange:e=>{JL.prefs.needOA=e.target.checked;sv()}}),'بله'))));
+  return h('section',{class:'view'},h('div',null,h('h2',null,'ارزیابی و مقایسهٔ مجله'),h('p',{class:'lead'},'شش دستهٔ شاخص جزوه: استنادی، پذیرش و انتشار، نمایه‌سازی، دسترسی و کیفیت، شهرت، مالی. چند مجله را وارد کن تا رتبه‌بندی شوند.')),
+    h('div',{class:'panel'},h('h3',null,'اولویت‌های شما'),pf),cards,h('div',{class:'row'},h('button',{onclick:()=>{JL.list.push(newJ());sv();draw()}},'+ افزودن مجله'),h('button',{class:'primary',onclick:run},'ارزیابی و مقایسه')),res,calc());
+}
+function calc(){
+  const o=h('div',{class:'grid'});const mk=(l,f)=>{const i=h('input',{type:'text','aria-label':l,placeholder:l});return i};
+  const a=mk('ارجاع‌ها (۲ سال)'),b=mk('تعداد مقالات (۲ سال)'),c=mk('ارجاع‌ها (۴ سال)'),d=mk('تعداد مقالات (۴ سال)'),e=mk('ارجاع هر مقاله، با ویرگول: 25,8,5,3,2'),r=mk('رتبه'),t=mk('تعداد مجلات حوزه');
+  const out=h('div',{class:'note'},'نتیجه اینجا نمایش داده می‌شود.');const n=x=>+Y.toLatinDigits(x.value);
+  const go=()=>{const p=[];const IF=Y.journal.calcIF(n(a),n(b)),CS=Y.journal.calcCiteScore(n(c),n(d));if(IF!=null&&isFinite(IF))p.push('IF = '+IF.toFixed(2));if(CS!=null&&isFinite(CS))p.push('CiteScore = '+CS.toFixed(2));if(e.value.trim())p.push('h-index = '+Y.journal.hIndex(Y.toLatinDigits(e.value).split(/[,،\s]+/).filter(Boolean)));const q=Y.journal.quartile(n(r),n(t));if(q)p.push('چارک = '+q);out.textContent=p.join(' · ')||'مقادیر را کامل وارد کن'};
+  return h('details',null,h('summary',null,'ماشین‌حساب شاخص‌ها (IF، CiteScore، h-index، چارک)'),h('div',{class:'in'},h('p',{class:'note'},'IF = ارجاعات امسال به مقالات دو سال قبل ÷ تعداد آن مقالات · CiteScore همان با پنجرهٔ چهارساله · h-index = بزرگ‌ترین h که h مقاله حداقل h ارجاع دارند · چارک بر پایهٔ رتبه/کل (۲۵٪ بالا = Q1).'),o,h('div',{class:'row'},h('button',{onclick:go},'محاسبه')),out));
+}
+
+/* ---------- 5. roadmap & rules ---------- */
+const STEPS=['اخذ موافقت استاد راهنما و مشاور','تکمیل پیشنهاده زیر نظر اساتید راهنما و مشاور','اخذ استعلام لازم دربارهٔ تکراری‌نبودن موضوع (پژوهشیار/ایرانداک)','ثبت عنوان پیشنهاده و انتخاب اساتید در سامانهٔ پژوهشیار','تأیید اولیه توسط اساتید راهنما، مشاور و مدیر گروه','ثبت پیشنهاده در سامانهٔ پژوهشیار و بارگذاری ضمانت‌های لازم','تأیید پیشنهادهٔ ثبت‌شده توسط اساتید راهنما و مشاور','ارسال پیشنهاده به اعضای گروه تخصصی توسط مدیر گروه','ارسال نتایج داوری به اساتید راهنما و مشاور','انجام اصلاحات زیر نظر اساتید راهنما و مشاور','تأیید پیشنهاده توسط مدیر گروه و ارسال به دانشکده'];
+function vRoad(){
+  const done=STEPS.filter((_,i)=>ROAD[i]).length;
+  const rules=Y.RULES.filter(r=>r.doc!=='ethics'||true);const names={proposal:'پروپوزال',paper:'مقاله',thesis:'پایان‌نامه',ethics:'اخلاق پژوهش'};
+  const tb=h('table',{class:'t'},h('thead',null,h('tr',null,...['نوع','شناسه','قاعده','اهمیت','منبع در جزوه','نوع بررسی'].map(x=>h('th',null,x)))),h('tbody',null,...rules.map(r=>h('tr',null,h('td',null,names[r.doc]),h('td',null,r.id),h('td',null,r.title),h('td',null,SEV[r.sev]),h('td',null,r.src),h('td',null,r.auto?'خودکار':'تأیید دستی')))));
+  return h('section',{class:'view'},h('div',null,h('h2',null,'نقشهٔ ثبت پیشنهاده'),h('p',{class:'lead'},`مراحل ثبت از جزوه؛ ${fa(done)} از ${fa(STEPS.length)} مرحله انجام شده.`)),
+    h('div',{class:'panel'},...STEPS.map((s,i)=>h('label',{class:'step'},h('input',{type:'checkbox',checked:!!ROAD[i],onchange:e=>{ROAD[i]=e.target.checked;store.set('road',ROAD);render()}}),h('span',null,`${fa(i+1)}. ${s}`)))),
+    h('details',null,h('summary',null,`دفتر قواعد (${fa(rules.length)} قاعده با منبع)`),h('div',{class:'in'},h('p',{class:'note'},'همهٔ قواعد از جزوه‌ها و دو قالب Word استخراج شده‌اند. اگر استاد یا دانشکدهٔ شما حکمی متفاوت دارد، حکم او بر این قواعد مقدم است. دو ناهماهنگی در جزوه‌ها: ترتیب حروف ابجد صفحات اولیه (ساختار پایان‌نامه در برابر جدول شماره‌گذاری) و ساختار فصل‌ها (استاندارد در برابر قالب مهندسی)؛ هر دو را در ساخت پایان‌نامه می‌توان انتخاب کرد.'),h('div',{class:'scroll'},tb))),
+    h('p',{class:'note'},'Yazdi Research Studio · طراحی و توسعه: علیرضا پورحسین یزدی · بدون وابستگی خارجی، همهٔ پردازش‌ها در مرورگر.'));
+}
+render();
+})();
+</script>
